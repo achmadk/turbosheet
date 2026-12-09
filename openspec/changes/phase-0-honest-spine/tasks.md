@@ -21,16 +21,16 @@
 
 ## 3. Core contract
 
-- [ ] 3.1 Define the `Outcome` enum with `passed`, `failed`, `timedOut`, `skipped`, `fixme`, `expectedFailure`, `flaky`, and `interrupted`; verify serialization round-trips each value in a unit test
-- [ ] 3.2 Define `TestResult` with file, test name, suite path, project, outcome, error, duration, attempts, retries, logs, and artifacts; verify a round-trip test preserves every field
-- [ ] 3.3 Implement fail-closed collection results so parse errors, import errors, top-level throws, and zero collected tests become `failed`; verify table tests cover each case and assert a non-zero exit
-- [ ] 3.4 Implement skip, fixme, expected-failure, and flaky classification; verify unit tests cover skip retention, fixme non-execution, unexpected pass, fail-then-pass, and exhausted retries
-- [ ] 3.5 Implement the exit-code contract as a pure function; verify table tests return zero only for passed, skipped, fixme, expectedFailure, and flaky
-- [ ] 3.6 Define protocol frames (`hello`, `load`, `loaded`, `run`, `result`, `log`, `error`, `shutdown`) with a length-prefixed binary codec; verify tests cover round-trip, a payload larger than one read buffer, and a malformed frame
-- [ ] 3.7 Define discovery and planning types, and implement `PlanBuilder` so skipped tests are retained and every plan carries its real file path; verify unit tests assert the file path and the presence of skipped tests
-- [ ] 3.8 Implement hook ordering in the plan: `beforeAll`/`beforeEach` parent-first, `afterEach`/`afterAll` child-first, each `afterAll` once; verify a unit test asserts the exact order
-- [ ] 3.9 Define test, startup, and response timeout configuration and reject a response timeout not greater than the test timeout; verify unit tests cover valid and invalid combinations
-- [ ] 3.10 Define the reporter input interface and a recording fake reporter; verify a test asserts every outcome is delivered unchanged
+- [x] 3.1 Define the `Outcome` enum with `passed`, `failed`, `timedOut`, `skipped`, `fixme`, `expectedFailure`, `flaky`, and `interrupted`; verify serialization round-trips each value in a unit test
+- [x] 3.2 Define `TestResult` with file, test name, suite path, project, outcome, error, duration, attempts, retries, logs, and artifacts; verify a round-trip test preserves every field
+- [x] 3.3 Implement fail-closed collection results so parse errors, import errors, top-level throws, and zero collected tests become `failed`; verify table tests cover each case and assert a non-zero exit
+- [x] 3.4 Implement skip, fixme, expected-failure, and flaky classification; verify unit tests cover skip retention, fixme non-execution, unexpected pass, fail-then-pass, and exhausted retries
+- [x] 3.5 Implement the exit-code contract as a pure function; verify table tests return zero only for passed, skipped, fixme, expectedFailure, and flaky
+- [x] 3.6 Define protocol frames (`hello`, `load`, `loaded`, `run`, `result`, `log`, `error`, `shutdown`) with a length-prefixed binary codec; verify tests cover round-trip, a payload larger than one read buffer, and a malformed frame
+- [x] 3.7 Define discovery and planning types, and implement `PlanBuilder` so skipped tests are retained and every plan carries its real file path; verify unit tests assert the file path and the presence of skipped tests
+- [x] 3.8 Implement hook ordering in the plan: `beforeAll`/`beforeEach` parent-first, `afterEach`/`afterAll` child-first, each `afterAll` once; verify a unit test asserts the exact order
+- [x] 3.9 Define test, startup, and response timeout configuration and reject a response timeout not greater than the test timeout; verify unit tests cover valid and invalid combinations
+- [x] 3.10 Define the reporter input interface and a recording fake reporter; verify a test asserts every outcome is delivered unchanged
 
 ## 4. Worker runtime
 

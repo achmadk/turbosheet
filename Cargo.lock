@@ -2440,6 +2440,12 @@ dependencies = [
 [[package]]
 name = "turbosheet-core"
 version = "0.1.0"
+dependencies = [
+ "ciborium",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
 
 [[package]]
 name = "turbosheet-napi"

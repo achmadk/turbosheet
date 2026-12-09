@@ -4,3 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 description = "Pure-Rust core for TurboSheet test discovery, planning, and results"
+
+[dependencies]
+ciborium = "0.2"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"
