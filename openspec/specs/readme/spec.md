@@ -1,107 +1,107 @@
-## ADDED Requirements
+# readme Specification
+
+## Purpose
+
+Defines the required content of the project README and the honesty rules it must follow, so a new reader can identify TurboSheet, build it from source, and evaluate its capabilities without encountering unverified claims.
+
+## Requirements
 
 ### Requirement: Project identity and one-liner
 
-The README SHALL clearly state the project name ("TurboSheet") and a one-liner describing it as a Rust-native browser automation framework for Node.js, positioned as an alternative to Playwright, Puppeteer, and Cypress.
+The README SHALL state the project name ("TurboSheet") and a one-line description identifying it as a Rust-native browser automation and testing framework for Node.js. It SHALL state the current release status, including that the package is pre-release while it is unpublished.
 
 #### Scenario: Reader understands project purpose
 
 - **WHEN** a developer reads the first paragraph of the README
-- **THEN** they can immediately identify it as a browser automation/testing framework
-- **AND** they understand its differentiator (Rust-native, high-performance)
+- **THEN** they can identify TurboSheet as a browser automation and testing framework
+- **AND** they see the current release status rather than an implied stable release
 
----
+### Requirement: Quick-start example uses only shipped APIs
 
-### Requirement: Working code example in first screenful
+The README SHALL include a code example that demonstrates launch, navigation, locator interaction, and an assertion. Every API in the example SHALL be exported by the shipped JavaScript entry point and declared in the shipped type definitions, or be explicitly labelled as planned.
 
-The README SHALL contain a runnable-looking code example within the first ~30 lines of content (before scrolling) that demonstrates: importing from `turbosheet`, launching a browser, navigating to a page, using a locator, and making an assertion. The example SHALL use real API signatures matching `index.d.ts` and `src/lib.rs`.
+#### Scenario: Example matches shipped API
 
-#### Scenario: Developer sees a realistic quick-start snippet
+- **WHEN** a developer copies the quick-start example
+- **THEN** every imported symbol exists in `index.js` and `index.d.ts`
+- **AND** any API that is not shipped is marked as planned in the example
 
-- **WHEN** a developer opens the README
-- **THEN** they see a code block with import, launch, goto, locator, and expect calls
-- **AND** the API names match `launch`, `newContext`, `newPage`, `locator`, `test`, `expect`
+### Requirement: Installation instructions match release state
 
----
+The README SHALL document an installation path that works for the current release state. While the package is unpublished, build-from-source SHALL be the primary path and the README SHALL NOT present `npm install turbosheet` as a working command. Every build file referenced by the instructions SHALL exist in the repository.
 
-### Requirement: Installation instructions
+#### Scenario: Source install is reproducible
 
-The README SHALL include installation instructions reflecting the project's current pre-release state: build from source (via Rust toolchain + napi build) as the primary path, and Docker usage as an alternative. It SHALL NOT claim `npm install turbosheet` works unless the package is published.
+- **WHEN** a contributor follows the build-from-source instructions from a clean checkout
+- **THEN** the documented prerequisite, install, and native-module build commands run in order
+- **AND** the resulting artifact is named in the instructions
 
-#### Scenario: Developer can build from source
+#### Scenario: Unpublished package is not advertised
 
-- **WHEN** a developer follows the build-from-source instructions
-- **THEN** they can run `pnpm install`, `npx napi build --platform --release`, and verify the native module is built
+- **WHEN** `package.json` marks the package private or the package is not published
+- **THEN** the README does not claim that `npm install turbosheet` succeeds
 
-#### Scenario: Developer can use Docker
+### Requirement: Feature status is evidence-backed
 
-- **WHEN** a developer reads the Docker section
-- **THEN** they see references to `docker/Dockerfile`, `docker/Dockerfile.arm64`, and `docker/Dockerfile.chromium-only`
+The README SHALL describe engine, subsystem, and feature maturity only through statuses backed by the claims ledger: a test identifier or a published measurement. A feature without evidence SHALL be marked unverified, experimental, or planned, or omitted. It SHALL NOT be described as mature, production-ready, or complete without that evidence.
 
----
+#### Scenario: Maturity claim has evidence
 
-### Requirement: Feature table with maturity indicators
+- **WHEN** the README marks an engine or subsystem as mature or production-ready
+- **THEN** the status links to the generated `STATUS.md` entry or to the test or measurement that proves it
 
-The README SHALL present the feature set in a table with per-feature maturity indicators. At minimum: Chromium automation (✅ mature), Firefox (🚧 in progress), WebKit (🚧 in progress), Test runner (🚧 in progress), Trace viewer (🧪 experimental), Visual regression (🧪 experimental), Video recording (🧪 experimental), Swarm/Redis (🧪 experimental), WASM edge (🧪 experimental).
+#### Scenario: Unverified feature is labelled
 
-#### Scenario: Developer sees feature maturity at a glance
+- **WHEN** no test or measurement exists for a feature
+- **THEN** the README labels it unverified, experimental, or planned
+- **AND** the claims check does not report it as a supported capability
 
-- **WHEN** a developer reads the features section
-- **THEN** they see which engines and subsystems are production-ready vs experimental
-- **AND** the indicators are consistent with the PROGRESS.md audit
+### Requirement: CLI reference matches the shipped CLI
 
----
+The README SHALL list only `tsheet` commands that the shipped CLI accepts, or it SHALL label planned commands as planned. Each description SHALL match the current `tsheet --help` output.
 
-### Requirement: CLI commands reference
+#### Scenario: Documented command is accepted
 
-The README SHALL document the `tsheet` CLI commands: `test`, `install`, `codegen`, `debug`, `migrate`, `init`, `show-trace`, `export-trace`, `devices`, and `help`. Each command SHALL have a brief one-line description.
+- **WHEN** a reader runs a command listed as shipped in the README
+- **THEN** the CLI recognizes the command
+- **AND** the command's documented behaviour matches its help output
 
-#### Scenario: Developer can discover CLI capabilities
+### Requirement: Architecture summary reflects actual data paths
 
-- **WHEN** a developer reads the CLI section
-- **THEN** they see all `tsheet` commands listed with descriptions matching the actual CLI help output
+The README architecture summary SHALL describe the components and transports that the code actually uses. It SHALL NOT claim zero-copy behaviour, absence of JSON-RPC, or comparable properties unless a test or published measurement proves the claim.
 
----
+#### Scenario: Architecture claims are testable
 
-### Requirement: Architecture summary
-
-The README SHALL include a high-level architecture summary describing: napi-rs FFI layer, Rust core with tokio async runtime, direct CDP protocol via chromiumoxide (for Chromium), feature-gated engines (feature flags in Cargo.toml), and cross-platform prebuilt binaries (6 platform triples).
-
-#### Scenario: Developer understands the technical architecture
-
-- **WHEN** a developer reads the architecture section
-- **THEN** they understand the zero-copy FFI design, absence of JSON-RPC overhead, and the feature-flag engine system
-
----
+- **WHEN** the README describes the FFI boundary, worker protocol, or serialization
+- **THEN** it names the actual mechanism used by the code
+- **AND** any performance or serialization claim links to evidence
 
 ### Requirement: Honest comparison context
 
-The README SHALL include a "vs Playwright/Puppeteer/Cypress" section that honestly describes architectural differentiators (Rust-native, direct CDP, built-in test runner) without fabricated benchmarks or misleading claims. It SHALL acknowledge gaps (partial Firefox/WebKit, not yet published, smaller ecosystem).
+The README SHALL compare TurboSheet with other tools using factual architectural differences. It SHALL NOT include fabricated benchmarks or unmeasured performance numbers. It SHALL state current gaps, including engine-parity limits, ecosystem size, and publishing status.
 
-#### Scenario: Evaluator can make an informed choice
+#### Scenario: Comparison has no fabricated metric
 
-- **WHEN** an evaluator reads the comparison section
-- **THEN** they see factual architectural differences without fake numbers
-- **AND** they see explicitly stated gaps and limitations
-
----
+- **WHEN** the comparison section states a speed or memory advantage
+- **THEN** the number comes from a published, dated benchmark in the repository
+- **AND** the comparison also lists the project's current limitations
 
 ### Requirement: Build and contribution guide
 
-The README SHALL include a contributing section with: build prerequisites (Rust 1.75+, Node.js 18+, pnpm), build commands (`pnpm install`, `napi build`, `cargo build`), test commands (`pnpm test`, `cargo test`), and a link to `AGENTS.md` for Vite+ toolchain conventions.
+The README SHALL document prerequisites, build commands, test commands, and a contribution entry point. Prerequisites SHALL match the pinned toolchain files, and the documented commands SHALL be runnable from a clean checkout.
 
-#### Scenario: New contributor can build the project
+#### Scenario: Contributor can build and test
 
-- **WHEN** a new contributor follows the build guide
-- **THEN** they can successfully compile the native module and run the test suite
+- **WHEN** a new contributor follows the build and test instructions
+- **THEN** the documented install, build, and test commands run successfully
+- **AND** the README links to the contribution guide or `AGENTS.md`
 
----
+### Requirement: License and project version
 
-### Requirement: License and project status
+The README SHALL state the license declared in `package.json`, and a matching `LICENSE` file SHALL exist at the repository root. The README SHALL state the current version from `package.json` and its pre-release status.
 
-The README SHALL include the project license (MIT, matching `package.json`), current version (v0.1.0, matching `package.json`), and a note about pre-release status.
+#### Scenario: License and version resolve
 
-#### Scenario: Reader sees license and version
-
-- **WHEN** a reader scrolls to the bottom of the README
-- **THEN** they see "MIT License" and "v0.1.0 — pre-release"
+- **WHEN** a reader follows the README license link
+- **THEN** the linked `LICENSE` file exists and matches the license declared in `package.json`
+- **AND** the stated version matches the version in `package.json`

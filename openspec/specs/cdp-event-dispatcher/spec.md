@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change injected-script-engine. Update Purpose after archive.
+Defines how TurboSheet subscribes to Chrome DevTools Protocol events and dispatches navigation, binding, and console events without blocking the event loop.
 
 ## Requirements
 

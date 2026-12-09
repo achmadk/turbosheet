@@ -1,0 +1,154 @@
+# Spec Delta
+
+## Purpose
+
+Defines the build, workspace, CI, and safety guarantees that make TurboSheet reproducible, testable without Node, and free of silent stubs or unsafe defaults.
+
+## ADDED Requirements
+
+### Requirement: Build is offline and deterministic
+
+`cargo build` SHALL NOT invoke a package manager, download a dependency, or require network access. If generated JavaScript payloads are missing, the build SHALL fail with a message that names the documented pre-build command.
+
+#### Scenario: Clean checkout build
+
+- **WHEN** a contributor runs the documented install and pre-build steps followed by `cargo build --offline`
+- **THEN** the build succeeds without network access
+
+#### Scenario: Missing generated payload
+
+- **WHEN** the generated JavaScript payload is missing
+- **THEN** the build fails with a clear message naming the pre-build command
+- **AND** the build does not attempt `vp`, `npx`, or a download
+
+### Requirement: Pure-Rust core
+
+A `turbosheet-core` crate SHALL contain the runner protocol, planning, configuration, and result types without depending on N-API. `cargo test -p turbosheet-core` SHALL run without a Node runtime or N-API symbols.
+
+#### Scenario: Core tests run standalone
+
+- **WHEN** a developer runs `cargo test -p turbosheet-core`
+- **THEN** the tests compile and link without Node
+- **AND** no N-API symbol is required
+
+#### Scenario: CLI depends on core
+
+- **WHEN** the `tsheet` binary is built
+- **THEN** it uses the core crate for discovery, planning, scheduling, and results
+- **AND** it does not require the N-API crate to orchestrate a run
+
+### Requirement: Pinned toolchains
+
+The repository SHALL pin the Rust toolchain, the Node version used by CI, and the package manager version. CI SHALL use the pinned versions.
+
+#### Scenario: Local and CI versions match
+
+- **WHEN** CI builds the project
+- **THEN** it uses the versions declared by the repository
+- **AND** a version mismatch is visible in the logs
+
+### Requirement: Six-target CI
+
+CI SHALL build and test on Linux, macOS, and Windows for x64 and arm64. It SHALL run formatting, linting, type checking, Rust tests, the meta-test corpus, dependency auditing, and a Chromium E2E job on Linux.
+
+#### Scenario: Full CI run
+
+- **WHEN** a pull request is opened
+- **THEN** every target job runs
+- **AND** the Chromium E2E job runs the meta-test corpus
+- **AND** any failing job blocks merge
+
+#### Scenario: Dependency audit
+
+- **WHEN** CI runs
+- **THEN** `cargo-deny` and `cargo-audit` report no unapproved license or vulnerability
+- **AND** a failure blocks merge
+
+### Requirement: Zero compiler warnings
+
+The build and `cargo clippy -- -D warnings` SHALL produce zero warnings. `unwrap_used` and `expect_used` SHALL be denied outside test code.
+
+#### Scenario: Warning-free build
+
+- **WHEN** CI builds the default feature set
+- **THEN** the compiler emits zero warnings
+- **AND** Clippy emits zero warnings
+
+#### Scenario: Unwrap in production code
+
+- **WHEN** production code introduces an `unwrap()` or `expect()`
+- **THEN** Clippy fails the build
+
+### Requirement: License is present and linked
+
+The repository SHALL contain an MIT `LICENSE` file, and the README license link SHALL resolve to it.
+
+#### Scenario: License link resolves
+
+- **WHEN** a reader clicks the README license link
+- **THEN** the MIT license text is present at the linked path
+
+### Requirement: Feature flags are honest
+
+Every declared Cargo feature SHALL compile and be covered by a test, or SHALL be removed. No feature SHALL be referenced in `cfg` unless it is declared. No dependency SHALL be silently ignored by Cargo.
+
+#### Scenario: Feature matrix builds
+
+- **WHEN** CI builds each declared feature combination that the project claims to support
+- **THEN** every build succeeds
+- **AND** no warning reports an undeclared feature or an invalid dependency
+
+#### Scenario: Unbuildable feature is removed
+
+- **WHEN** a feature cannot compile or has no test
+- **THEN** it is removed from the crate
+- **AND** its code is preserved in git history or a separate package
+
+### Requirement: Safe browser defaults
+
+The browser sandbox SHALL be enabled by default. `--no-sandbox` SHALL be available only as an explicit opt-in with documentation. N-API functions SHALL NOT panic across the FFI boundary.
+
+#### Scenario: Default launch
+
+- **WHEN** a browser is launched without explicit unsafe options
+- **THEN** the sandbox is enabled
+- **AND** no `--no-sandbox` argument is injected
+
+#### Scenario: Container opt-in
+
+- **WHEN** a user explicitly opts out of the sandbox for a container
+- **THEN** the launch succeeds with the documented flag
+- **AND** the risk is documented
+
+#### Scenario: FFI error path
+
+- **WHEN** an N-API function encounters an internal error
+- **THEN** it returns a typed JavaScript error
+- **AND** it does not panic or abort the process
+
+### Requirement: Event-driven engine waits
+
+Dialog handling and engine polling SHALL be event-driven. Fixed sleeps SHALL NOT be used to wait for a dialog, navigation, or actionability condition.
+
+#### Scenario: Dialog opens
+
+- **WHEN** a JavaScript dialog opens
+- **THEN** the configured policy is applied immediately
+- **AND** no fixed five-second sleep delays the action
+
+#### Scenario: Actionability wait
+
+- **WHEN** an action waits for an element to become actionable
+- **THEN** the wait resolves on a relevant DOM, animation-frame, navigation, or network event
+- **AND** the engine does not rely on a fixed polling interval as its primary mechanism
+
+### Requirement: Out-of-scope code is removed or quarantined
+
+Swarm, edge/WASM, and stealth SHALL be removed from the testing product. They SHALL NOT remain as unbuildable or silently disabled code in the main crate.
+
+#### Scenario: Crate contents are honest
+
+- **WHEN** a developer inspects the crate
+- **THEN** every module compiles
+- **AND** no anti-bot stealth feature is part of the testing product
+- **AND** swarm and edge code are absent or in a separately documented package

@@ -1,0 +1,65 @@
+[package]
+name = "turbosheet-napi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "N-API binding for TurboSheet"
+
+[lib]
+name = "turbosheet"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+napi = { version = "3", default-features = false, features = [
+  "compat-mode",
+  "napi4",
+  "tokio_rt",
+  "dyn-symbols",
+] }
+napi-derive = "3"
+tokio = { version = "1", features = ["full"] }
+chromiumoxide = { version = "0.9", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+regex = "1"
+glob = "0.3"
+thiserror = "2"
+uuid = { version = "1", features = ["v4"] }
+url = "2"
+tracing = "0.1"
+lazy_static = "1"
+dashmap = "6"
+futures = "0.3"
+hyper = { version = "1", features = ["server", "client", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+bytes = "1"
+http = "1"
+base64 = "0.23"
+flate2 = "1"
+zstd = { version = "0.14", features = ["experimental"], optional = true }
+ciborium = { version = "0.2", optional = true }
+image = { version = "0.25", default-features = false, features = [
+  "png",
+  "jpeg",
+  "webp",
+], optional = true }
+reqwest = { version = "0.13.5", features = ["json", "stream"] }
+tar = "0.4.46"
+zip = "9.9.0"
+async-trait = "0.1.92"
+dirs = "7.0.0"
+tokio-tungstenite = { version = "0.30", optional = true }
+
+[build-dependencies]
+napi-build = "2"
+
+[features]
+default = ["chromium", "traces"]
+chromium = ["dep:chromiumoxide"]
+firefox = ["bidi"]
+webkit = []
+bidi = ["dep:tokio-tungstenite"]
+traces = ["dep:zstd", "dep:ciborium"]
+visual = ["dep:image"]
+video = []

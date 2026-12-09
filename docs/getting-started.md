@@ -4,7 +4,7 @@
 
 ## Prerequisites
 
-- Node.js 18+ installed
+- Node.js 26+ installed (the repository pins 26.14.0 in `.node-version`)
 - npm or pnpm package manager
 
 ## Step 1: Install TurboSheet

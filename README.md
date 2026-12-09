@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="#installation"><img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen" alt="Node 18+" /></a>
-  <a href="#building"><img src="https://img.shields.io/badge/rust-%3E%3D1.75-orange" alt="Rust 1.75+" /></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/node-%3E%3D26-brightgreen" alt="Node 26+" /></a>
+  <a href="#building"><img src="https://img.shields.io/badge/rust-nightly--2026--12--06-orange" alt="Pinned Rust nightly" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
   <a href="https://www.npmjs.com/package/turbosheet"><img src="https://img.shields.io/npm/v/turbosheet" alt="npm" /></a>
   <a href="#features"><img src="https://img.shields.io/badge/status-pre--release-yellow" alt="Pre-release" /></a>
@@ -52,7 +52,7 @@ TurboSheet is in **pre-release** (v0.1.0). The package is not yet published to n
 
 ### Build from Source
 
-**Prerequisites:** Rust 1.75+, Node.js 18+, pnpm
+**Prerequisites:** the Rust toolchain pinned in `rust-toolchain.toml`, the Node.js version pinned in `.node-version`, and pnpm 11.10.0 (pinned in `package.json`).
 
 ```bash
 # Clone the repository
@@ -62,8 +62,11 @@ cd turbosheet
 # Install JS dependencies
 pnpm install
 
-# Build the native binary
-npx napi build --platform --release
+# Generate the injected scripts required by the Rust build
+vp run build:js
+
+# Build the native binary (release)
+npx napi build --platform --release --manifest-path crates/turbosheet-napi/Cargo.toml --output-dir . --no-js --dts target/index.d.ts
 
 # Verify the native module loads
 node -e "const t = require('./index.js'); console.log(t.version());"
@@ -93,8 +96,6 @@ Pre-configured Dockerfiles are available:
 | **Trace Viewer**        | 🧪 Experimental | Record and replay test traces. In-memory event store with HTML viewer. Commands: `show-trace`, `export-trace`.                   |
 | **Visual Regression**   | 🧪 Experimental | Screenshot comparison with diff image generation and configurable thresholds.                                                    |
 | **Video Recording**     | 🧪 Experimental | CDP screencast → FFmpeg pipeline with per-page and per-context controls, retention policies (on-failure, always, never).         |
-| **Swarm / Parallel**    | 🧪 Experimental | Redis-backed distributed test execution across multiple machines.                                                                |
-| **WASM Edge Runtime**   | 🧪 Experimental | Compile to `wasm32-wasi` for edge/functions environments.                                                                        |
 
 Key capabilities:
 
@@ -206,7 +207,7 @@ TurboSheet's architecture eliminates the traditional JSON-RPC serialization bott
 - **Feature-gated engines** — Browser backends are conditional Cargo features (`chromium`, `firefox`, `webkit`), allowing minimal builds for specific use cases.
 - **Tokio async** — All I/O runs on tokio's multi-threaded runtime, with napi-rs async tasks bridging to JS Promises.
 - **Cross-platform binaries** — Prebuilt for 6 platform triples via napi-rs CI: Linux (x64, arm64), macOS (x64, arm64), Windows (x64, arm64).
-- **Feature flags** — `visual` (screenshot comparison), `video` (recording), `swarm`/`redis` (distributed), `edge`/`wasm` (edge runtime) are all optional.
+- **Feature flags** — `chromium` and `traces` are on by default; `firefox` (via `bidi`), `webkit`, `visual` (screenshot comparison), and `video` (recording) are optional.
 
 ---
 
@@ -228,7 +229,7 @@ TurboSheet takes a different architectural approach than existing browser automa
 - **No JSON-RPC bottleneck** — The traditional CDP proxy setup (Chrome ↔ WebSocket ↔ JSON ↔ Node.js) adds serialization overhead for every interaction. TurboSheet's napi-rs FFI moves data as native buffers.
 - **Built-in test runner** — `test`/`expect`/`describe` live in the Rust native layer alongside browser automation. No separate test framework to configure.
 - **Single binary** — The entire framework compiles to a single `.node` binary. No chain of npm dependencies for protocol handling.
-- **Feature modularity** — Compile only what you need (e.g., `chromium + traces` or `firefox + wasm`), keeping the footprint minimal.
+- **Feature modularity** — Compile only what you need (e.g., `chromium + traces` or `firefox + visual`), keeping the footprint minimal.
 
 **Current gaps (honest assessment):**
 
@@ -243,8 +244,8 @@ TurboSheet takes a different architectural approach than existing browser automa
 
 ### Prerequisites
 
-- Rust 1.75+ (`rustup install 1.75`)
-- Node.js 18+ and pnpm
+- The Rust toolchain pinned in `rust-toolchain.toml`
+- The Node.js version pinned in `.node-version`, and pnpm 11.10.0
 - A browser binary (Chromium is default)
 
 ### Building
@@ -253,11 +254,14 @@ TurboSheet takes a different architectural approach than existing browser automa
 # Install JS dependencies
 pnpm install
 
-# Build the native binary (release)
-npx napi build --platform --release
+# Generate the injected scripts required by the Rust build
+vp run build:js
 
-# Build for WASM edge runtime
-cargo build --target wasm32-wasi --release
+# Build the pure-Rust core and CLI without Node or N-API
+cargo build --offline
+
+# Build the native binary (release)
+npx napi build --platform --release --manifest-path crates/turbosheet-napi/Cargo.toml --output-dir . --no-js --dts target/index.d.ts
 ```
 
 ### Testing

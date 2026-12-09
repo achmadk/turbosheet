@@ -1,0 +1,122 @@
+# Decisions — Phase 0 Reset
+
+- **Date:** 2026-12-08
+- **Commit:** `c8ca71e` (`dev`)
+- **Audit:** [`AUDIT.md`](./AUDIT.md)
+- **Executable plan:** [`openspec/changes/phase-0-honest-spine/`](./openspec/changes/phase-0-honest-spine/)
+
+This file records decisions made during the audit review. It is the decision record for why Phase 0 was redefined and why the stale changes were withdrawn rather than archived.
+
+## Approval record
+
+All decisions below were approved by the maintainer on 2026-12-08 after reviewing `AUDIT.md`: first the audit findings and Option B scope, then execution of group 1. The "Approving context" column names that approval for each decision; the artifacts linked in the right-hand column are the ones the decision governs.
+
+| Decision | Approving context                                                       | Affected artifacts                                                                                                                         |
+| -------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| D1       | Maintainer approved Option B on 2026-12-08 after the audit review       | [`proposal.md`](./openspec/changes/phase-0-honest-spine/proposal.md), [`design.md`](./openspec/changes/phase-0-honest-spine/design.md)     |
+| D2       | Approved with the Phase 0 scope on 2026-12-08                           | [`test-outcomes/spec.md`](./openspec/changes/phase-0-honest-spine/specs/test-outcomes/spec.md)                                             |
+| D3       | Approved with the Phase 0 scope on 2026-12-08                           | [`real-module-execution/spec.md`](./openspec/changes/phase-0-honest-spine/specs/real-module-execution/spec.md)                             |
+| D4       | Approved with the Phase 0 scope on 2026-12-08                           | [`runner-protocol/spec.md`](./openspec/changes/phase-0-honest-spine/specs/runner-protocol/spec.md)                                         |
+| D5       | Approved with the Phase 0 scope on 2026-12-08                           | [`design.md`](./openspec/changes/phase-0-honest-spine/design.md), [`proposal.md`](./openspec/changes/phase-0-honest-spine/proposal.md)     |
+| D6       | Approved with the Phase 0 scope on 2026-12-08                           | [`build-integrity/spec.md`](./openspec/changes/phase-0-honest-spine/specs/build-integrity/spec.md)                                         |
+| D7       | Maintainer approved withdrawal of the three stale changes on 2026-12-08 | [`openspec/withdrawn/`](./openspec/withdrawn/), [`docs/roadmap.md`](./docs/roadmap.md)                                                     |
+| D8       | Approved with the Phase 0 scope on 2026-12-08                           | [`claims-ledger/spec.md`](./openspec/changes/phase-0-honest-spine/specs/claims-ledger/spec.md)                                             |
+| D9       | Approved with the Phase 0 scope on 2026-12-08                           | [`build-integrity/spec.md`](./openspec/changes/phase-0-honest-spine/specs/build-integrity/spec.md), [`docs/roadmap.md`](./docs/roadmap.md) |
+| D10      | Approved with the Phase 0 scope on 2026-12-08                           | [`AUDIT.md`](./AUDIT.md) §7, [`tasks.md`](./openspec/changes/phase-0-honest-spine/tasks.md)                                                |
+
+## D1. Phase 0 is the "honest spine" (Option B)
+
+**Decision:** Pull the minimal real runner into Phase 0. Phase 0 must prove real module execution, live test and hook functions, a framed worker protocol, typed outcomes, a real `tsheet test` command, a 60-fixture corpus, and CI.
+
+**Why:** Phase 0 cannot claim that a broken test is reported as failed while the runner only evaluates serialized strings. Patching the string runner would leave imports, closures, and shared hook state impossible, and would preserve the exact code path that produces the false green. The runner is part of the minimum trustworthy product, not a later feature.
+
+**Rejected alternatives:**
+
+- Strict Phase 0 with no runner: honest, but it cannot satisfy the exit criteria and delays the work that de-risks everything else.
+- Repair the string runner: throwaway work; it can never support real modules or closures.
+- Keep both paths behind a flag: a reachable false-green path violates the first product rule.
+
+## D2. Outcome model
+
+**Decision:** Use `passed | failed | timedOut | skipped | fixme | expectedFailure | flaky | interrupted`. Fail closed on unknown statuses, zero collected tests, parse errors, and collection errors. Report skipped and fixme tests; do not delete them. A retry that eventually passes is `flaky`, not `passed`.
+
+**Why:** The current four-value `TestStatus` cannot express the outcomes the product claims, and the planner deletes skips. `flaky` and `expectedFailure` are the difference between an honest report and a misleading one.
+
+**Rejected alternatives:**
+
+- Keep `TestStatus` and add flags: ambiguous and easy to render incorrectly.
+- Copy Playwright's status strings verbatim: does not cover expected failure or interruption cleanly.
+- Treat flaky as passed on the final attempt: hides a real signal.
+
+## D3. Real module execution
+
+**Decision:** Workers import test files as ES modules. `test`, `describe`, hooks, and fixtures capture the original function objects and the worker invokes them directly. No `fn.toString()`, `eval`, `new Function`, or `isolated-vm`.
+
+**Why:** This is the root cause of the false green and the reason hooks, imports, closures, and shared state cannot work. There is no safe way to reconstruct a closure from source text.
+
+**Rejected alternatives:**
+
+- `isolated-vm`: maintenance burden, native toolchain, and the current false-green source.
+- SWC transform to source text: still reconstructs functions and loses closures.
+- An oxc loader now: useful later, but it does not remove the need for real module execution.
+
+## D4. Dedicated framed IPC
+
+**Decision:** Replace newline JSON-RPC over stdout with a dedicated local channel (Unix domain socket / named pipe) carrying length-prefixed binary frames. Capture user stdout/stderr as attributed log frames. Make startup, response, and test timeouts configurable. Attribute worker and browser crashes to the in-flight test.
+
+**Why:** Sharing stdout with user logs corrupts control messages; recreating `BufReader` per read discards buffered bytes; hardcoded 10s/60s timeouts cause hangs and misattribution.
+
+**Alternatives:** framed stdin/stdout (still shares child output), inherited file descriptor (clean but platform-specific), loopback TCP with a token (keep as a fallback).
+
+## D5. Orchestration moves out of N-API
+
+**Decision:** The Rust `tsheet` binary owns discovery, planning, scheduling, worker supervision, reporters, and exit codes. `@turbosheet/test` is the worker-side API. The N-API crate exposes browser automation, not test orchestration.
+
+**Why:** The current `run_tests` N-API function spawns workers that load the same N-API module. This is circular, untestable without Node, and prevents `cargo test` from exercising the runner. Orchestration is not a browser operation.
+
+## D6. First workspace split is three crates
+
+**Decision:** Create `turbosheet-core` (no N-API), `turbosheet-cli` (the `tsheet` binary), and `turbosheet-napi` (existing engine + bindings). Set `default-members` to core and CLI. Extract the engine into its own crate in Phase 2.
+
+**Why:** A pure-Rust core makes runner tests runnable with `cargo test` and removes Node symbols from the contract. A full eight-crate split before the spine exists is a large refactor with little Phase 0 value.
+
+**Rejected alternatives:** full eight-crate split now (premature), keep one crate (keeps the link failure and the circular dependency).
+
+## D7. Withdraw stale changes; do not archive them
+
+**Decision:** Move `turbosheet-complete-dominance`, `phase-0-quick-wins`, and `phase-1-test-runner-core` to `openspec/withdrawn/` with a `WITHDRAWN.md` note. Do not use `openspec archive`, and do not apply their deltas to the main specs.
+
+**Why:** Archiving implies completion. These changes are not complete:
+
+- `turbosheet-complete-dominance`: 67 checked / 223 open; a roadmap presented as a change.
+- `phase-0-quick-wins`: 34 checked / 8 open; trace/video end-to-end work is marked done while the active runner hardcodes `None`.
+- `phase-1-test-runner-core`: 0 checked / 45 open; `PROGRESS.md` nevertheless declares it complete.
+
+Their content remains in git history. Useful roadmap material is preserved in `docs/roadmap.md`, and the new Phase 0 change supersedes their Phase 0/1 scope.
+
+## D8. Claims ledger and generated status
+
+**Decision:** Every capability, maturity, compatibility, and performance claim in README, PROGRESS, the landing page, and release notes links to a test ID or a published measurement. `STATUS.md` is generated from corpus and conformance results. Remove the "3x faster / 50% less memory" package claim until a reproducible competitor benchmark exists.
+
+**Why:** The README simultaneously calls Chromium "Mature" and "~65% complete", claims zero-copy/no JSON-RPC while the runner uses JSON-RPC over stdout, and the package description states a performance advantage no benchmark measures.
+
+## D9. Delete out-of-scope and unsafe code
+
+**Decision:** Remove swarm, edge/WASM, and stealth from the testing crate; remove the invalid `geckodriver` dependency; stop injecting `--no-sandbox` by default; replace FFI panics with typed errors; replace the five-second dialog auto-accept sleep and fixed actionability polling with event-driven handling.
+
+**Why:** These are either unbuildable, misleading, or unsafe defaults. Keeping them behind features does not make the crate honest. Their history remains in git, and `docs/removed-features.md` records the disposition.
+
+## D10. Phase 0 exit criteria are commands, not checkboxes
+
+**Decision:** Phase 0 is complete only when the real CLI demonstrates the behaviors in `AUDIT.md` §7: a throwing test fails in every reporter with a non-zero exit; syntax errors, top-level throws, and zero tests fail; skips are reported; hook order is exact; a worker crash is attributed; the offline build and `cargo test` pass; the 60-fixture corpus passes; every claim links to evidence; and the OpenSpec tree validates.
+
+**Why:** The previous Phase 0 and Phase 1 were marked complete without running the runner. Counts are not evidence.
+
+## Open decisions deferred to implementation
+
+These do not change the Phase 0 scope and are tracked in `tasks.md`:
+
+- Which Node LTS lines to pin (decide from the release schedule at implementation time; Node 18/20 are dropped from the Phase 0 support claim).
+- Whether `cli/tsheet.js` remains as a compatibility shim or is retired once the Rust binary is packaged.
+- Which local-socket library or fallback transport to use (a short spike; the framed protocol is fixed).
+- Whether the Phase 0 `page` fixture uses the existing Chromium engine directly or a minimal CDP wrapper (decide against the first three meta-fixtures).

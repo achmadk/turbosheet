@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change injected-script-engine. Update Purpose after archive.
+Defines the scripts TurboSheet injects into new documents and the Rust-JavaScript binding that lets injected page code call back into the engine.
 
 ## Requirements
 

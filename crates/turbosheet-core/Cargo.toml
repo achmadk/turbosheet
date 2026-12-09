@@ -1,0 +1,6 @@
+[package]
+name = "turbosheet-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust core for TurboSheet test discovery, planning, and results"

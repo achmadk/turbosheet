@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change injected-script-engine. Update Purpose after archive.
+Defines TurboSheet's HTTPS tunneling and request interception so browser traffic can be observed, continued, or modified by routes.
 
 ## Requirements
 

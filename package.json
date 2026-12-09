@@ -24,13 +24,13 @@
   "main": "index.js",
   "types": "index.d.ts",
   "scripts": {
-    "build": "vp run build:js && napi build --platform --release",
+    "build": "vp run build:js && napi build --platform --release --manifest-path crates/turbosheet-napi/Cargo.toml --output-dir . --no-js --dts target/index.d.ts",
     "build:js:backup": "vp dlx esbuild js/src/injected-core.ts --bundle --minify --outfile=js/dist/injected-core.min.js && vp dlx esbuild js/src/injected-actions.ts --bundle --minify --outfile=js/dist/injected-actions.min.js",
     "build:js": "vp pack",
-    "build:debug": "vp run build:js && napi build --platform",
-    "build:wasm": "vp run build:js && cargo build --target wasm32-wasi --release",
+    "build:debug": "vp run build:js && napi build --platform --manifest-path crates/turbosheet-napi/Cargo.toml --output-dir . --no-js --dts target/index.d.ts",
     "test": "vp test run",
     "test:watch": "vp test",
+    "check:specs": "node scripts/check-spec-structure.mjs",
     "clean": "napi clean",
     "prepublishOnly": "napi prepublish -t npm",
     "format": "prettier --write '**/*.{ts,js,json,md}'",
@@ -49,8 +49,7 @@
     "playwright": "^1.61.1",
     "typescript": "^6.0.3",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "vitest": "catalog:"
+    "vite-plus": "catalog:"
   },
   "napi": {
     "binaryName": "turbosheet",

@@ -1,0 +1,13 @@
+[package]
+name = "turbosheet-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The tsheet command-line interface"
+
+[[bin]]
+name = "tsheet"
+path = "src/main.rs"
+
+[dependencies]
+turbosheet-core = { path = "../turbosheet-core" }
