@@ -158,7 +158,10 @@ fn every_outcome_round_trips_through_every_reporter() {
                 .map(|result| result["outcome"].as_str().expect("outcome"))
                 .collect();
             for outcome in Outcome::ALL {
-                assert!(outcomes.contains(&outcome.as_str()), "json missing {outcome:?}");
+                assert!(
+                    outcomes.contains(&outcome.as_str()),
+                    "json missing {outcome:?}"
+                );
             }
         } else if kind == ReporterKind::Junit {
             assert!(output.contains("<failure message=\"failed error\">"));

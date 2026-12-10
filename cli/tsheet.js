@@ -2,8 +2,7 @@
 
 const { existsSync } = require("fs");
 const { join } = require("path");
-
-const TURBOSHEET = require("..");
+const { spawnSync } = require("child_process");
 
 const args = process.argv.slice(2);
 const command = args[0];
@@ -12,8 +11,8 @@ const COMMANDS = {
   test: runTest,
   install: runInstall,
   devices: runDevices,
-  "show-trace": require("./show-trace").showTrace,
-  "export-trace": require("./export-trace").exportTrace,
+  "show-trace": (args) => require("./show-trace").showTrace(args),
+  "export-trace": (args) => require("./export-trace").exportTrace(args),
   codegen: runCodegen,
   debug: runDebug,
   migrate: runMigrate,
@@ -22,6 +21,11 @@ const COMMANDS = {
 };
 
 async function main() {
+  if (command === "--version" || command === "-V") {
+    console.log(`tsheet ${require("../package.json").version}`);
+    return;
+  }
+
   if (!command) {
     showHelp();
     return;
@@ -83,95 +87,55 @@ Examples:
 }
 
 async function runTest(args) {
-  const cliConfig = parseTestArgs(args);
-
-  let config = {};
-  const configPath = cliConfig.config || "turbosheet.config.ts";
-  if (existsSync(configPath)) {
-    try {
-      config = TURBOSHEET.load_config(configPath);
-    } catch (e) {
-      console.error(`Failed to load config from ${configPath}:`, e.message);
-    }
+  if (args.includes("--help") || args.includes("-h")) {
+    showTestHelp();
+    return;
   }
 
-  // Merge CLI args over config file
-  const finalConfig = {
-    ...config,
-    ...cliConfig,
-  };
-
-  console.log("Starting TurboSheet test runner...");
-  console.log(`Workers: ${finalConfig.workers || 1}`);
-  console.log(`Reporter: ${finalConfig.reporter || "list"}`);
-
-  const testFiles = args.filter(
-    (a) => !a.startsWith("--") && !args[args.indexOf(a) - 1]?.startsWith("--"),
-  );
-
-  try {
-    const runTests = TURBOSHEET.run_tests;
-    if (typeof runTests !== "function") {
-      console.error(
-        "tsheet test is not available in this build: the Phase 0 runner is being rebuilt " +
-          "without the old string-evaluation path. See openspec/changes/phase-0-honest-spine.",
-      );
-      process.exit(1);
-    }
-    const result = await runTests({
-      test_dir: finalConfig.testDir || finalConfig.test_dir || ".",
-      test_match: testFiles.length > 0 ? testFiles : finalConfig.test_match,
-      workers: finalConfig.workers,
-      retries: finalConfig.retries,
-      timeout: finalConfig.timeout,
-      reporter: finalConfig.reporter,
-      grep: finalConfig.grep,
-      shard: finalConfig.shard,
-      headless: finalConfig.headless,
-      browser: finalConfig.browser,
-      output_dir: finalConfig.output_dir,
-      update_snapshots: finalConfig.update_snapshots,
-      project: finalConfig.project,
-    });
-
-    console.log(`\nTests completed: ${result.length} total`);
-    const passed = result.filter((r) => r.status === "passed").length;
-    const failed = result.filter((r) => r.status === "failed").length;
-    console.log(`Passed: ${passed}, Failed: ${failed}`);
-
-    if (failed > 0) {
-      process.exit(1);
-    }
-  } catch (e) {
-    console.error("Test runner error:", e.message);
+  const binary = findRustBinary();
+  if (!binary) {
+    console.error(
+      "tsheet test is not available in this build: the Phase 0 runner is being rebuilt " +
+        "without the old string-evaluation path. See openspec/changes/phase-0-honest-spine. " +
+        "Set TURBOSHEET_BIN to the Rust tsheet binary or build it with cargo.",
+    );
     process.exit(1);
   }
+
+  const result = spawnSync(binary, ["test", ...args], { stdio: "inherit" });
+  if (result.error) {
+    console.error(`Failed to run ${binary}: ${result.error.message}`);
+    process.exit(1);
+  }
+  process.exit(result.status ?? 1);
 }
 
-function parseTestArgs(args) {
-  const config = {};
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    if (arg === "--reporter" && i + 1 < args.length) config.reporter = args[++i];
-    else if (arg === "--workers" && i + 1 < args.length) config.workers = parseInt(args[++i], 10);
-    else if (arg === "--retries" && i + 1 < args.length) config.retries = parseInt(args[++i], 10);
-    else if (arg === "--timeout" && i + 1 < args.length) config.timeout = parseInt(args[++i], 10);
-    else if (arg === "--grep" && i + 1 < args.length) config.grep = args[++i];
-    else if (arg === "--config" && i + 1 < args.length) config.config = args[++i];
-    else if (arg === "--headed") config.headless = false;
-    else if (arg === "--browser" && i + 1 < args.length) config.browser = args[++i];
-    else if (arg === "--output" && i + 1 < args.length) config.output_dir = args[++i];
-    else if (arg === "--update-snapshots") config.update_snapshots = true;
-    else if (arg === "--project" && i + 1 < args.length) config.project = args[++i];
-    else if (arg === "--shard" && i + 1 < args.length) {
-      const [n, m] = args[++i].split("/").map(Number);
-      config.shard = { current: n, total: m };
-    }
+function showTestHelp() {
+  console.log(`
+Usage: tsheet test [files or globs...] [options]
+
+Options:
+  --reporter <type>     Reporter: dot, line, list, json, html, github, junit
+  --workers <n>         Number of parallel workers (default: 1)
+  --retries <n>         Retry failed tests n times
+  --timeout <ms>        Test timeout in milliseconds
+`);
+}
+
+function findRustBinary() {
+  const fromEnv = process.env.TURBOSHEET_BIN;
+  if (fromEnv && existsSync(fromEnv)) return fromEnv;
+
+  const root = join(__dirname, "..");
+  for (const candidate of ["target/debug/tsheet", "target/release/tsheet"]) {
+    const path = join(root, candidate);
+    if (existsSync(path)) return path;
   }
-  return config;
+  return null;
 }
 
 async function runInstall(args) {
+  const TURBOSHEET = require("..");
   const browser = args[0] || "chromium";
   console.log(`Installing ${browser}...`);
 
@@ -185,6 +149,7 @@ async function runInstall(args) {
 }
 
 async function runDevices() {
+  const TURBOSHEET = require("..");
   const devices = TURBOSHEET.devices();
 
   console.log(`\nAvailable device presets (${devices.length}):\n`);

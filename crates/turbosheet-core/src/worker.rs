@@ -207,6 +207,7 @@ impl WorkerSupervisor {
             }
         };
 
+        let _ = stream.set_nonblocking(false);
         let _ = stream.set_nodelay(true);
         let _ = stream.set_write_timeout(Some(Duration::from_millis(
             timeouts.response_timeout_ms.max(1),
@@ -363,6 +364,25 @@ impl WorkerSupervisor {
                     );
                     break;
                 }
+                Err(WorkerError::Crashed(_cause)) if crate::shutdown::shutdown_level() > 0 => {
+                    let plan = &plans[cursor];
+                    results[cursor] = Some(self.synthesize(
+                        plan,
+                        Outcome::Interrupted,
+                        &format!("shutdown was requested while running '{}'", plan.test_name),
+                        0,
+                    ));
+                    self.terminate();
+                    fill_remaining(
+                        &mut results,
+                        plans,
+                        cursor + 1,
+                        Outcome::Interrupted,
+                        "shutdown was requested before the test started",
+                        0,
+                    );
+                    break;
+                }
                 Err(WorkerError::Crashed(cause)) => {
                     let plan = &plans[cursor];
                     let message =
@@ -465,6 +485,11 @@ impl WorkerSupervisor {
         finish_results(results)
     }
 
+    /// Whether the worker process is still running and usable.
+    pub fn is_alive(&self) -> bool {
+        self.alive
+    }
+
     /// Ask the worker to tear down fixtures and exit.
     pub fn shutdown(&mut self, grace_ms: u64) -> Result<(), WorkerError> {
         if !self.alive {
@@ -513,44 +538,56 @@ impl WorkerSupervisor {
     }
 
     fn next_frame(&mut self, deadline: Instant) -> Result<Option<Frame>, WorkerError> {
-        match self.child.try_wait() {
-            Ok(Some(status)) => {
-                self.alive = false;
-                let stderr = self.take_stderr();
-                self.stop_reader();
-                return Err(WorkerError::Crashed(describe_with_stderr(status, stderr)));
-            }
-            Ok(None) => {}
-            Err(error) => return Err(WorkerError::Io(error)),
-        }
-
-        let remaining = deadline.saturating_duration_since(Instant::now());
-        if remaining.is_zero() {
-            return Ok(None);
-        }
-
-        match self.frames.recv_timeout(remaining) {
-            Ok(Ok(frame)) => Ok(Some(frame)),
-            Ok(Err(error)) => {
-                if let Some(status) = self.wait_for_child(Duration::from_millis(250)) {
+        loop {
+            match self.child.try_wait() {
+                Ok(Some(status)) => {
                     self.alive = false;
                     let stderr = self.take_stderr();
                     self.stop_reader();
                     return Err(WorkerError::Crashed(describe_with_stderr(status, stderr)));
                 }
-                self.alive = false;
-                self.stop_reader();
-                Err(WorkerError::Protocol(error))
+                Ok(None) => {}
+                Err(error) => return Err(WorkerError::Io(error)),
             }
-            Err(RecvTimeoutError::Timeout) => Ok(None),
-            Err(RecvTimeoutError::Disconnected) => {
-                if let Some(status) = self.wait_for_child(Duration::from_millis(250)) {
+
+            // Stop waiting on the first signal so the CLI can exit promptly;
+            // the orchestrator turns this into an interrupted result.
+            if crate::shutdown::shutdown_level() > 0 {
+                return Err(WorkerError::Crashed(
+                    "interrupted by a shutdown signal".to_string(),
+                ));
+            }
+
+            let remaining = deadline.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Ok(None);
+            }
+
+            // Poll in short slices so a forced shutdown is observed mid-wait.
+            let slice = remaining.min(Duration::from_millis(50));
+            match self.frames.recv_timeout(slice) {
+                Ok(Ok(frame)) => return Ok(Some(frame)),
+                Ok(Err(error)) => {
+                    if let Some(status) = self.wait_for_child(Duration::from_millis(250)) {
+                        self.alive = false;
+                        let stderr = self.take_stderr();
+                        self.stop_reader();
+                        return Err(WorkerError::Crashed(describe_with_stderr(status, stderr)));
+                    }
                     self.alive = false;
-                    let stderr = self.take_stderr();
-                    return Err(WorkerError::Crashed(describe_with_stderr(status, stderr)));
+                    self.stop_reader();
+                    return Err(WorkerError::Protocol(error));
                 }
-                self.alive = false;
-                Err(WorkerError::NotRunning)
+                Err(RecvTimeoutError::Timeout) => continue,
+                Err(RecvTimeoutError::Disconnected) => {
+                    if let Some(status) = self.wait_for_child(Duration::from_millis(250)) {
+                        self.alive = false;
+                        let stderr = self.take_stderr();
+                        return Err(WorkerError::Crashed(describe_with_stderr(status, stderr)));
+                    }
+                    self.alive = false;
+                    return Err(WorkerError::NotRunning);
+                }
             }
         }
     }
@@ -607,11 +644,11 @@ impl WorkerSupervisor {
     }
 
     fn terminate(&mut self) {
-        if self.alive {
-            let _ = self.child.kill();
-            let _ = self.child.wait();
-            self.alive = false;
-        }
+        // Accepted sockets inherit the listener's nonblocking flag on macOS, so
+        // this also recovers from a failed handshake that left the child alive.
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        self.alive = false;
         self.stop_reader();
         let _ = self.take_stderr();
     }

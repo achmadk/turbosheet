@@ -124,9 +124,8 @@ impl<'a> Scheduler<'a> {
             for worker_index in 0..worker_count {
                 let slots = &slots;
                 let interrupted = &interrupted;
-                let indices: Vec<usize> = (worker_index..files.len())
-                    .step_by(worker_count)
-                    .collect();
+                let indices: Vec<usize> =
+                    (worker_index..files.len()).step_by(worker_count).collect();
 
                 scope.spawn(move || {
                     let mut slot: Option<WorkerSlot> = None;
@@ -155,7 +154,9 @@ impl<'a> Scheduler<'a> {
 
         let mut results = Vec::new();
         for slot in slots {
-            let value = slot.into_inner().unwrap_or_else(|poisoned| poisoned.into_inner());
+            let value = slot
+                .into_inner()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
             if let Some(file_results) = value {
                 results.extend(file_results);
             }
@@ -200,7 +201,8 @@ impl<'a> Scheduler<'a> {
         {
             Ok(plans) => plans,
             Err(error) => {
-                let result = failure_result(&file.path, CollectionFailureKind::Import, error.to_string());
+                let result =
+                    failure_result(&file.path, CollectionFailureKind::Import, error.to_string());
                 return (vec![result], shutdown_level() > 0);
             }
         };
@@ -373,7 +375,11 @@ impl<'a> Scheduler<'a> {
     }
 
     fn drop_dead_worker(&self, slot: &mut Option<WorkerSlot>) {
-        if slot.as_ref().map(|entry| !entry.is_alive()).unwrap_or(false) {
+        if slot
+            .as_ref()
+            .map(|entry| !entry.is_alive())
+            .unwrap_or(false)
+        {
             *slot = None;
         }
     }
@@ -397,7 +403,11 @@ fn attempt_from_result(result: &TestResult) -> Attempt {
     }
 }
 
-fn failure_result(file: &Path, kind: CollectionFailureKind, message: impl Into<String>) -> TestResult {
+fn failure_result(
+    file: &Path,
+    kind: CollectionFailureKind,
+    message: impl Into<String>,
+) -> TestResult {
     let outcomes = [CollectionOutcome::failed(file, kind, message)];
     fail_closed_results(&outcomes)
         .pop()
@@ -447,7 +457,11 @@ mod tests {
 
     impl Worker for FakeWorker {
         fn load(&mut self, file: &str) -> Result<LoadedDefinitions, String> {
-            self.state.loads.lock().expect("loads").push(file.to_string());
+            self.state
+                .loads
+                .lock()
+                .expect("loads")
+                .push(file.to_string());
             if let Some(message) = self.state.fail_load.lock().expect("fail load").clone() {
                 return Err(message);
             }
@@ -485,7 +499,11 @@ mod tests {
             plans
                 .iter()
                 .map(|plan| {
-                    self.state.runs.lock().expect("runs").push(plan.test_id.clone());
+                    self.state
+                        .runs
+                        .lock()
+                        .expect("runs")
+                        .push(plan.test_id.clone());
                     let (outcome, dies) = self
                         .state
                         .script
@@ -660,8 +678,7 @@ mod tests {
     #[test]
     fn a_collection_error_is_a_failed_result_not_a_missing_test() {
         let state = Arc::new(FakeState::default());
-        *state.fail_load.lock().expect("fail load") =
-            Some("cannot import file: boom".to_string());
+        *state.fail_load.lock().expect("fail load") = Some("cannot import file: boom".to_string());
 
         let report = run_with(Arc::clone(&state), config(1, 0), &files(&["broken"]));
         assert_eq!(report.results.len(), 1);

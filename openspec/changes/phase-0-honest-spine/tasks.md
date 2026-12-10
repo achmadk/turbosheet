@@ -49,14 +49,14 @@
 
 ## 5. CLI and reporters
 
-- [ ] 5.1 Implement `tsheet test` discovery for explicit paths and globs; verify an integration test finds a nested fixture and an explicit path
-- [ ] 5.2 Implement the scheduler with configurable worker count and retries; verify tests assert worker reuse, retry attempts, and no duplicate results
-- [ ] 5.3 Implement `list`, `line`, `dot`, `json`, `junit`, `html`, and `github` reporters against `TestResult`; verify golden tests for each reporter and a deliberate-failure test for each format
-- [ ] 5.4 Implement exit codes for success, failure, no matching files, and zero collected tests; verify CLI integration tests assert each code
-- [ ] 5.5 Implement graceful shutdown on the first and second SIGINT/SIGTERM; verify a harness test observes no new tests, flushed reporters, and a non-zero exit
-- [ ] 5.6 Implement crash recovery in the orchestrator; verify the worker-death fixture yields an attributed failure and the remaining tests complete
-- [ ] 5.7 Decide whether `cli/tsheet.js` becomes a compatibility shim or is retired, and implement the decision; verify `tsheet --version` and `tsheet test --help` work from a clean install
-- [ ] 5.8 Attach captured logs to JSON, JUnit, HTML, and terminal reporters according to the documented rule; verify a logging fixture appears in each reporter
+- [x] 5.1 Implement `tsheet test` discovery for explicit paths and globs; verify an integration test finds a nested fixture and an explicit path
+- [x] 5.2 Implement the scheduler with configurable worker count and retries; verify tests assert worker reuse, retry attempts, and no duplicate results
+- [x] 5.3 Implement `list`, `line`, `dot`, `json`, `junit`, `html`, and `github` reporters against `TestResult`; verify golden tests for each reporter and a deliberate-failure test for each format
+- [x] 5.4 Implement exit codes for success, failure, no matching files, and zero collected tests; verify CLI integration tests assert each code
+- [x] 5.5 Implement graceful shutdown on the first and second SIGINT/SIGTERM; verify a harness test observes no new tests, flushed reporters, and a non-zero exit
+- [x] 5.6 Implement crash recovery in the orchestrator; verify the worker-death fixture yields an attributed failure and the remaining tests complete
+- [x] 5.7 Decide whether `cli/tsheet.js` becomes a compatibility shim or is retired, and implement the decision; verify `tsheet --version` and `tsheet test --help` work from a clean install
+- [x] 5.8 Attach captured logs to JSON, JUnit, HTML, and terminal reporters according to the documented rule; verify a logging fixture appears in each reporter
 - [ ] 5.9 Resolve the transport open question with a short spike comparing a local socket, inherited descriptor, and loopback TCP; verify the chosen transport passes the protocol codec tests on Linux, macOS, and Windows
 
 ## 6. Meta-test corpus

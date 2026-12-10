@@ -36,9 +36,7 @@ pub use reporters::{ReporterKind, ReporterKindError};
 pub use result::{
     Artifact, Attempt, AttemptStatus, LogEntry, LogSource, RunSummary, TestError, TestResult,
 };
-pub use scheduler::{
-    RunReport, Scheduler, SchedulerConfig, Worker, WorkerFactory,
-};
+pub use scheduler::{RunReport, Scheduler, SchedulerConfig, Worker, WorkerFactory};
 pub use shutdown::{
     install_shutdown_handlers, request_shutdown, reset_shutdown_signals, shutdown_level,
     SignalError,

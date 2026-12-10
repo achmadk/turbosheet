@@ -24,7 +24,8 @@ impl Reporter for HtmlReporter {
 
         output.push_str("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n");
         output.push_str("<meta charset=\"utf-8\">\n");
-        output.push_str("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+        output
+            .push_str("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
         output.push_str("<title>TurboSheet report</title>\n");
         output.push_str("<style>");
         output.push_str(

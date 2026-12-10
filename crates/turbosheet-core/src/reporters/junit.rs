@@ -100,9 +100,9 @@ fn render_testcase(output: &mut String, result: &TestResult) {
                 .as_ref()
                 .and_then(|error| error.stack.as_deref())
                 .unwrap_or(message);
-            let _ = write!(
+            let _ = writeln!(
                 body,
-                "      <failure message=\"{}\">{}</failure>\n",
+                "      <failure message=\"{}\">{}</failure>",
                 xml_escape(message),
                 xml_escape(details)
             );
@@ -128,11 +128,7 @@ fn render_testcase(output: &mut String, result: &TestResult) {
             text.push_str(&format_log(entry));
             text.push('\n');
         }
-        let _ = write!(
-            body,
-            "      <system-out>{}</system-out>\n",
-            xml_escape(&text)
-        );
+        let _ = writeln!(body, "      <system-out>{}</system-out>", xml_escape(&text));
     }
 
     if body.is_empty() {

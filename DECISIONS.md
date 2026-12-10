@@ -62,11 +62,11 @@ All decisions below were approved by the maintainer on 2026-12-08 after reviewin
 
 ## D4. Dedicated framed IPC
 
-**Decision:** Replace newline JSON-RPC over stdout with a dedicated local channel (Unix domain socket / named pipe) carrying length-prefixed binary frames. Capture user stdout/stderr as attributed log frames. Make startup, response, and test timeouts configurable. Attribute worker and browser crashes to the in-flight test.
+**Decision:** Replace newline JSON-RPC over stdout with a dedicated loopback TCP channel on `127.0.0.1:0`, authenticated by a one-run token, carrying length-prefixed binary frames. Capture user stdout/stderr as attributed log frames. Make startup, response, and test timeouts configurable. Attribute worker and browser crashes to the in-flight test.
 
-**Why:** Sharing stdout with user logs corrupts control messages; recreating `BufReader` per read discards buffered bytes; hardcoded 10s/60s timeouts cause hangs and misattribution.
+**Why:** Sharing stdout with user logs corrupts control messages; recreating `BufReader` per read discards buffered bytes; hardcoded 10s/60s timeouts cause hangs and misattribution. A loopback socket needs no path, permissions, or platform-specific descriptor passing, so one codec works on Linux, macOS, and Windows.
 
-**Alternatives:** framed stdin/stdout (still shares child output), inherited file descriptor (clean but platform-specific), loopback TCP with a token (keep as a fallback).
+**Alternatives:** framed stdin/stdout (still shares child output), inherited file descriptor (clean but platform-specific), Unix domain socket / named pipe (portable only with two implementations), loopback TCP with a token (chosen).
 
 ## D5. Orchestration moves out of N-API
 
@@ -117,6 +117,9 @@ Their content remains in git history. Useful roadmap material is preserved in `d
 These do not change the Phase 0 scope and are tracked in `tasks.md`:
 
 - Which Node LTS lines to pin (decide from the release schedule at implementation time; Node 18/20 are dropped from the Phase 0 support claim).
-- Whether `cli/tsheet.js` remains as a compatibility shim or is retired once the Rust binary is packaged.
-- Which local-socket library or fallback transport to use (a short spike; the framed protocol is fixed).
 - Whether the Phase 0 `page` fixture uses the existing Chromium engine directly or a minimal CDP wrapper (decide against the first three meta-fixtures).
+
+Resolved during implementation:
+
+- `cli/tsheet.js` stays as a compatibility shim: it delegates `test` to the Rust binary and serves `--version` / `test --help` without loading the native module.
+- The local transport is loopback TCP with a one-run token; the framed protocol is unchanged.

@@ -43,7 +43,11 @@ pub fn reset_shutdown_signals() {
 
 #[cfg(unix)]
 extern "C" fn handle_signal(_signal: libc::c_int) {
-    request_shutdown();
+    // The first signal starts a graceful stop. A second one must not wait for
+    // reporters or workers: exit immediately, still non-zero.
+    if SHUTDOWN_SIGNALS.fetch_add(1, Ordering::SeqCst) >= 1 {
+        unsafe { libc::_exit(1) };
+    }
 }
 
 /// Install handlers for SIGINT and SIGTERM, or the Windows console equivalent.
@@ -68,6 +72,9 @@ pub fn install_shutdown_handlers() -> Result<(), SignalError> {
         use windows_sys::Win32::System::Console::{SetConsoleCtrlHandler, TRUE};
 
         unsafe extern "system" fn handler(_ctrl_type: u32) -> i32 {
+            if shutdown_level() >= 1 {
+                std::process::exit(1);
+            }
             request_shutdown();
             1
         }

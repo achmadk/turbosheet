@@ -16,7 +16,8 @@ use thiserror::Error;
 pub const DEFAULT_PATTERNS: [&str; 2] = ["**/*.tsheet.ts", "**/*.tsheet.spec.ts"];
 
 /// Directory names that never contain user test files during a scan.
-const IGNORED_DIRECTORIES: [&str; 6] = [".git", ".cache", "dist", "node_modules", "target", "vendor"];
+const IGNORED_DIRECTORIES: [&str; 6] =
+    [".git", ".cache", "dist", "node_modules", "target", "vendor"];
 
 /// A discovery request that matched nothing or could not be parsed.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
@@ -35,12 +36,12 @@ pub enum DiscoveryError {
 /// path to a file is always accepted; an explicit directory is scanned
 /// recursively for test-suffixed files. Glob results are filtered like a
 /// directory scan so generated trees are not traversed twice.
-pub fn discover(
-    patterns: &[String],
-    cwd: &Path,
-) -> Result<Vec<DiscoveredFile>, DiscoveryError> {
+pub fn discover(patterns: &[String], cwd: &Path) -> Result<Vec<DiscoveredFile>, DiscoveryError> {
     let requested: Vec<String> = if patterns.is_empty() {
-        DEFAULT_PATTERNS.iter().map(|pattern| pattern.to_string()).collect()
+        DEFAULT_PATTERNS
+            .iter()
+            .map(|pattern| pattern.to_string())
+            .collect()
     } else {
         patterns.to_vec()
     };
@@ -93,10 +94,11 @@ fn collect_glob(
         require_literal_leading_dot: true,
     };
 
-    let entries = glob_with(&absolute, options).map_err(|error| DiscoveryError::InvalidPattern {
-        pattern: pattern.to_string(),
-        message: error.to_string(),
-    })?;
+    let entries =
+        glob_with(&absolute, options).map_err(|error| DiscoveryError::InvalidPattern {
+            pattern: pattern.to_string(),
+            message: error.to_string(),
+        })?;
 
     for entry in entries {
         let path = entry.map_err(|error| DiscoveryError::InvalidPattern {
@@ -130,10 +132,12 @@ fn collect_directory(
 
     for entry in entries {
         let path = entry.path();
-        let file_type = entry.file_type().map_err(|error| DiscoveryError::ReadDirectory {
-            path: path.display().to_string(),
-            message: error.to_string(),
-        })?;
+        let file_type = entry
+            .file_type()
+            .map_err(|error| DiscoveryError::ReadDirectory {
+                path: path.display().to_string(),
+                message: error.to_string(),
+            })?;
 
         if file_type.is_dir() {
             if is_ignored_directory(&path) {
@@ -223,17 +227,15 @@ mod tests {
     #[test]
     fn a_glob_finds_a_nested_fixture() {
         let root = fixture_tree();
-        let files = discover(
-            &["**/*.tsheet.ts".to_string()],
-            root.path(),
-        )
-        .expect("discover nested files");
+        let root_path = root.path().canonicalize().expect("canonical fixture root");
+        let files =
+            discover(&["**/*.tsheet.ts".to_string()], &root_path).expect("discover nested files");
 
         let names: Vec<String> = files
             .iter()
             .map(|file| {
                 file.path
-                    .strip_prefix(root.path())
+                    .strip_prefix(&root_path)
                     .expect("path under root")
                     .to_string_lossy()
                     .replace('\\', "/")
