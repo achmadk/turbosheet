@@ -1,0 +1,10 @@
+[passed] suite > renders a passing test (12ms)
+  file: /tmp/example.tsheet.ts
+  log [console] hello from pass
+[failed] suite > renders a failing test (34ms)
+  file: /tmp/example.tsheet.ts
+  error: boom
+  stack: Error: boom
+  stack:     at test.ts:1:1
+  log [console] about to fail
+Tests: 2 total, 1 passed, 1 failed, 0 timedOut, 0 skipped, 0 fixme, 0 expectedFailure, 0 flaky, 0 interrupted (46ms)

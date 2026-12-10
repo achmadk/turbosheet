@@ -264,7 +264,8 @@
   ts.waitForActionability = async function (selector: string, timeoutMs: number = 30000) {
     const start = Date.now();
     // @ts-expect-error Browser-injected script — Promise.withResolvers() is available in modern browsers
-    const { resolve, reject } = Promise.withResolvers();
+    const done = Promise.withResolvers<string>();
+    const { resolve, reject } = done;
     let isDone = false;
     let checking = false;
     let interval: any;
@@ -309,15 +310,19 @@
     window.addEventListener("transitionend", tryCheck, true);
     window.addEventListener("animationend", tryCheck, true);
 
-    await tryCheck(); // Initial check
-
+    // Start polling before the initial check so a successful first check can
+    // clear the interval instead of leaving it running for the page lifetime.
     interval = setInterval(tryCheck, 500);
+
+    await tryCheck(); // Initial check
 
     setTimeout(() => {
       if (!isDone) {
         finish(new Error(`Timeout waiting for actionability of ${selector}`));
       }
     }, timeoutMs);
+
+    return done.promise;
   };
 
   ts.content = async function () {

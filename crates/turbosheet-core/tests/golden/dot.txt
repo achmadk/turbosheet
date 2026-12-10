@@ -1,0 +1,11 @@
+.F
+
+[failed] suite > renders a failing test (34ms)
+  file: /tmp/example.tsheet.ts
+  error: boom
+Logs:
+  suite > renders a passing test
+    [console] hello from pass
+  suite > renders a failing test
+    [console] about to fail
+Tests: 2 total, 1 passed, 1 failed, 0 timedOut, 0 skipped, 0 fixme, 0 expectedFailure, 0 flaky, 0 interrupted (46ms)

@@ -27,6 +27,20 @@ export interface Browser {
 }
 
 /**
+ * Options accepted by locator actions.
+ */
+export interface LocatorActionOptions {
+  /** Maximum time to wait for the element to become actionable, in milliseconds */
+  timeout?: number;
+  /** Whether to skip waiting for the action to settle */
+  noWaitAfter?: boolean;
+  /** Whether to bypass actionability checks */
+  force?: boolean;
+  /** Whether to perform actionability checks without performing the action */
+  trial?: boolean;
+}
+
+/**
  * A locator for querying and interacting with elements on a page.
  */
 export interface Locator {
@@ -61,9 +75,9 @@ export interface Locator {
   /** Scroll the element into view */
   scrollIntoView(): Promise<void>;
   /** Check a checkbox or radio */
-  check(): Promise<void>;
+  check(options?: LocatorActionOptions): Promise<void>;
   /** Uncheck a checkbox */
-  uncheck(): Promise<void>;
+  uncheck(options?: LocatorActionOptions): Promise<void>;
   /** Select an option by value */
   select(value: string): Promise<void>;
   /** Double-click the element */

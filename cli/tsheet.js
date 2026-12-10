@@ -110,8 +110,15 @@ async function runTest(args) {
   );
 
   try {
-    const { run_tests } = TURBOSHEET;
-    const result = await run_tests({
+    const runTests = TURBOSHEET.run_tests;
+    if (typeof runTests !== "function") {
+      console.error(
+        "tsheet test is not available in this build: the Phase 0 runner is being rebuilt " +
+          "without the old string-evaluation path. See openspec/changes/phase-0-honest-spine.",
+      );
+      process.exit(1);
+    }
+    const result = await runTests({
       test_dir: finalConfig.testDir || finalConfig.test_dir || ".",
       test_match: testFiles.length > 0 ? testFiles : finalConfig.test_match,
       workers: finalConfig.workers,

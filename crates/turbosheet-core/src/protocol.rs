@@ -11,6 +11,9 @@ use serde::{Deserialize, Serialize};
 use std::io::{Read, Write};
 use thiserror::Error;
 
+/// The protocol version spoken by this crate.
+pub const PROTOCOL_VERSION: u32 = 1;
+
 /// The largest frame the codec will encode or decode (64 MiB).
 pub const MAX_FRAME_BYTES: usize = 64 * 1024 * 1024;
 

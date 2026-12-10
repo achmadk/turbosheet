@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="turbosheet" tests="2" failures="1" errors="0" skipped="0" time="0.046">
+  <testsuite name="/tmp/example.tsheet.ts" tests="2" failures="1" skipped="0" time="0.046">
+    <testcase classname="/tmp/example.tsheet.ts" name="suite &gt; renders a passing test" time="0.012">
+      <system-out>[console] hello from pass
+</system-out>
+    </testcase>
+    <testcase classname="/tmp/example.tsheet.ts" name="suite &gt; renders a failing test" time="0.034">
+      <failure message="boom">Error: boom
+    at test.ts:1:1</failure>
+      <system-out>[console] about to fail
+</system-out>
+    </testcase>
+  </testsuite>
+</testsuites>

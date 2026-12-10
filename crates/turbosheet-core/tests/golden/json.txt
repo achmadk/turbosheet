@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "timedOut": 0,
+    "skipped": 0,
+    "fixme": 0,
+    "expectedFailure": 0,
+    "flaky": 0,
+    "interrupted": 0,
+    "durationMs": 46
+  },
+  "results": [
+    {
+      "file": "/tmp/example.tsheet.ts",
+      "testName": "renders a passing test",
+      "suitePath": [
+        "suite"
+      ],
+      "outcome": "passed",
+      "durationMs": 12,
+      "attempts": [
+        {
+          "status": "passed",
+          "durationMs": 12
+        }
+      ],
+      "retries": 0,
+      "logs": [
+        {
+          "source": "console",
+          "message": "hello from pass"
+        }
+      ],
+      "artifacts": []
+    },
+    {
+      "file": "/tmp/example.tsheet.ts",
+      "testName": "renders a failing test",
+      "suitePath": [
+        "suite"
+      ],
+      "outcome": "failed",
+      "error": {
+        "message": "boom",
+        "stack": "Error: boom\n    at test.ts:1:1"
+      },
+      "durationMs": 34,
+      "attempts": [
+        {
+          "status": "failed",
+          "durationMs": 34,
+          "error": {
+            "message": "boom",
+            "stack": "Error: boom\n    at test.ts:1:1"
+          }
+        }
+      ],
+      "retries": 0,
+      "logs": [
+        {
+          "source": "console",
+          "message": "about to fail"
+        }
+      ],
+      "artifacts": []
+    }
+  ]
+}

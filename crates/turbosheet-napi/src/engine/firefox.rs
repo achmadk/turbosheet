@@ -896,18 +896,14 @@ impl PageEngine for FirefoxPageEngine {
         .await?;
         Ok(())
     }
-    async fn expose_function(&self, name: &str, js_body: &str) -> Result<(), TurbosheetError> {
-        let escaped_body = serde_json::to_string(js_body).unwrap_or_default();
-        let js = format!(
-            r#"window['{}'] = function(...args) {{ return eval({}) }}"#,
-            name, escaped_body
-        );
+    async fn expose_function(&self, name: &str, js: &str) -> Result<(), TurbosheetError> {
+        let script = super::expose_function_script(name, js);
         #[cfg(feature = "bidi")]
         if let Some(ref bidi) = self.bidi_client {
-            let _ = bidi.add_preload_script(&js).await?;
+            let _ = bidi.add_preload_script(&script).await?;
             return Ok(());
         }
-        self.evaluate(&js).await?;
+        self.evaluate(&script).await?;
         Ok(())
     }
     async fn set_content(&self, html: &str) -> Result<(), TurbosheetError> {

@@ -14,6 +14,12 @@ pub trait Reporter {
 
     /// Called once after the run with aggregate counts.
     fn on_complete(&mut self, summary: &RunSummary);
+
+    /// Render the final report. Text reporters return the complete document;
+    /// recorder-style implementations may return an empty string.
+    fn render(&self) -> String {
+        String::new()
+    }
 }
 
 /// A reporter that records every result and the final summary unchanged.

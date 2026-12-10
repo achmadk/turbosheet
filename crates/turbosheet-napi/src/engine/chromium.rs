@@ -709,8 +709,10 @@ impl ContextEngine for ChromiumContextEngine {
             .target_id
             .clone();
 
+        // Chrome can take a moment to publish a freshly created target,
+        // especially when several browser integration tests run together.
         let mut page_opt = None;
-        for _ in 0..5 {
+        for _ in 0..100 {
             if let Ok(page) = browser.get_page(target_id.clone()).await {
                 page_opt = Some(page);
                 break;

@@ -798,7 +798,8 @@ window.__r = () => r;
     const missing = page.locator("#does-not-exist-at-all");
     let err: Error | null = null;
     try {
-      await missing.check();
+      // Keep the suite fast: the default actionability timeout is 30s.
+      await missing.check({ timeout: 1000 });
     } catch (e: any) {
       err = e;
     }

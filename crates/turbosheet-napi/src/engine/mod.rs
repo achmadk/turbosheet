@@ -18,6 +18,16 @@ use crate::context::ContextOptions;
 use crate::error::TurbosheetError;
 use crate::page::ScreenshotOptions;
 
+/// Build the script that installs a function exposed to the page.
+///
+/// The caller supplies a function expression (`function (...) { ... }`), so it
+/// is assigned directly. The previous implementation wrapped the body in a
+/// string evaluator, which broke the documented contract and required `eval`.
+pub(crate) fn expose_function_script(name: &str, js: &str) -> String {
+    let name = serde_json::to_string(name).unwrap_or_else(|_| "\"\"".to_string());
+    format!("window[{name}] = (\n{js}\n);")
+}
+
 pub struct Browser {
     pub id: String,
     pub engine: Arc<dyn BrowserEngine>,
@@ -810,5 +820,23 @@ mod tests {
         // Simulate browser close: remove from BROWSERS directly
         BROWSERS.remove(&br_id);
         assert!(!BROWSERS.contains_key(&br_id));
+    }
+
+    #[test]
+    fn expose_function_script_assigns_a_function_expression_directly() {
+        let script = expose_function_script("myFunc", "function (x) { return x + 1; }");
+
+        assert_eq!(
+            script,
+            "window[\"myFunc\"] = (\nfunction (x) { return x + 1; }\n);"
+        );
+    }
+
+    #[test]
+    fn expose_function_script_escapes_the_name() {
+        let script = expose_function_script("bad\"];alert(1);//", "function () {}");
+
+        assert!(!script.contains("window[\"bad\"]"));
+        assert!(script.starts_with("window[\"bad\\\"];alert(1);//\"]"));
     }
 }

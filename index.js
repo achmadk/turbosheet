@@ -355,13 +355,5 @@ module.exports = {
   ComponentLocator,
   detectFrameworkFromPackageJson: nativeBinding.detectFrameworkFromPackageJson,
   detectFrameworkFromSource: nativeBinding.detectFrameworkFromSource,
-  run_tests: nativeBinding.runTests,
-  test: nativeBinding.test,
-  expect: nativeBinding.expect,
-  describe: nativeBinding.describe,
-  beforeAll: nativeBinding.beforeAll,
-  afterAll: nativeBinding.afterAll,
-  beforeEach: nativeBinding.beforeEach,
-  afterEach: nativeBinding.afterEach,
 };
 module.exports.default = module.exports;

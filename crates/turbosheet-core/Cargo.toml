@@ -7,8 +7,16 @@ description = "Pure-Rust core for TurboSheet test discovery, planning, and resul
 
 [dependencies]
 ciborium = "0.2"
+glob = "0.3"
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 thiserror = "2"
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+
 [dev-dependencies]
-serde_json = "1"
+tempfile = "3"

@@ -26,7 +26,7 @@ jobs:
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 11.10.0
+          version: 12.28.0
           run_install: false
 
       - uses: actions/setup-node@v4
@@ -60,6 +60,9 @@ jobs:
 
       - name: Rust tests
         run: cargo test --workspace
+
+      - name: Real Node worker integration
+        run: cargo test -p turbosheet-core --test worker_integration -- --ignored
 
       - name: Build all features
         run: cargo build --workspace --all-features --locked
@@ -107,7 +110,7 @@ jobs:
 
       - uses: pnpm/action-setup@v4
         with:
-          version: 11.10.0
+          version: 12.28.0
           run_install: false
 
       - uses: actions/setup-node@v4

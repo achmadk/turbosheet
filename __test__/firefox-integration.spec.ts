@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll } from "vite-plus/test";
+import { spawnSync } from "node:child_process";
 import * as path from "path";
 import * as fs from "fs";
 import * as os from "os";
+
+const hasGeckodriver = spawnSync("geckodriver", ["--version"], { stdio: "ignore" }).status === 0;
 
 interface Page {
   goto(url: string): Promise<void>;
@@ -20,7 +23,7 @@ interface Browser {
   close(): Promise<void>;
 }
 
-describe("Firefox Integration Tests", () => {
+describe.skipIf(!hasGeckodriver)("Firefox Integration Tests", () => {
   let browser: Browser | null = null;
   let page: Page | null = null;
   let tsheet: { launch: (opts: Record<string, unknown>) => Promise<Browser> } | null = null;

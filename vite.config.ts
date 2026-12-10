@@ -30,7 +30,8 @@ export default defineConfig({
       // https://tsdown.dev/options/dependencies#deps-resolvedepsubpath
       resolveDepSubpath: true,
     },
-    dts: true,
+    // These payloads are injected into the browser and export no types.
+    dts: false,
     format: ["esm", "cjs"],
     entry: {
       core: "js/src/injected-core.ts",

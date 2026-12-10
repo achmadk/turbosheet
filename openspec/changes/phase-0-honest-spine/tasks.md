@@ -34,18 +34,18 @@
 
 ## 4. Worker runtime
 
-- [ ] 4.1 Create `packages/test` exposing `@turbosheet/test` with `test`, `describe`, and hooks that capture live function objects; verify unit tests register closures, spies, and non-serializable values without source reconstruction
-- [ ] 4.2 Implement real ES-module loading in the worker; verify fixtures for a static import, top-level `await`, and a mutable module-level object all pass and share state
-- [ ] 4.3 Implement hook execution with suite scope and ordering; verify a nested-suite fixture observes parent `beforeAll`, parent `beforeEach`, child `beforeEach`, test, child `afterEach`, parent `afterEach`, child `afterAll`, parent `afterAll`
-- [ ] 4.4 Assert `afterAll` runs at most once per suite; verify a counting fixture reports exactly one invocation
-- [ ] 4.5 Implement test-scoped and worker-scoped fixtures with reverse-order teardown; verify fixtures for setup order, teardown after `afterEach`, fresh per-test values, worker persistence, and setup failure
-- [ ] 4.6 Implement modifiers `only`, `skip`, `fixme`, `fail`, and `slow`; verify fixtures for focused runs, suite skip, expected failure, unexpected pass, and tripled timeout
-- [ ] 4.7 Implement default test isolation with a fresh page and context per test; verify a browser fixture cannot observe the previous test's navigation or storage
-- [ ] 4.8 Implement the worker side of the framed control channel and capture `console` plus stderr as attributed log frames; verify a test that logs does not corrupt the result frame and the log appears on the owning result
-- [ ] 4.9 Implement worker startup, readiness, and response timeouts from configuration; verify a deliberately hung worker is reported `timedOut` and the run completes
-- [ ] 4.10 Detect worker and browser exits and attribute them to the in-flight test; verify a fixture that kills its worker produces a `failed` result with a crash cause and the next test runs in a fresh worker
-- [ ] 4.11 Delete `isolated-vm`, `worker-entry.ts`, and `js-runtime.ts`; verify no runtime path contains `fn.toString`, `new Function`, `eval`, or `isolated-vm`
-- [ ] 4.12 Resolve the Node loader scope: support native TypeScript stripping for Phase 0 fixtures and fail unsupported syntax loudly; verify a JSX or decorator fixture produces a clear file-level failure rather than a skip
+- [x] 4.1 Create `packages/test` exposing `@turbosheet/test` with `test`, `describe`, and hooks that capture live function objects; verify unit tests register closures, spies, and non-serializable values without source reconstruction
+- [x] 4.2 Implement real ES-module loading in the worker; verify fixtures for a static import, top-level `await`, and a mutable module-level object all pass and share state
+- [x] 4.3 Implement hook execution with suite scope and ordering; verify a nested-suite fixture observes parent `beforeAll`, parent `beforeEach`, child `beforeEach`, test, child `afterEach`, parent `afterEach`, child `afterAll`, parent `afterAll`
+- [x] 4.4 Assert `afterAll` runs at most once per suite; verify a counting fixture reports exactly one invocation
+- [x] 4.5 Implement test-scoped and worker-scoped fixtures with reverse-order teardown; verify fixtures for setup order, teardown after `afterEach`, fresh per-test values, worker persistence, and setup failure
+- [x] 4.6 Implement modifiers `only`, `skip`, `fixme`, `fail`, and `slow`; verify fixtures for focused runs, suite skip, expected failure, unexpected pass, and tripled timeout
+- [x] 4.7 Implement default test isolation with a fresh page and context per test; verify a browser fixture cannot observe the previous test's navigation or storage
+- [x] 4.8 Implement the worker side of the framed control channel and capture `console` plus stderr as attributed log frames; verify a test that logs does not corrupt the result frame and the log appears on the owning result
+- [x] 4.9 Implement worker startup, readiness, and response timeouts from configuration; verify a deliberately hung worker is reported `timedOut` and the run completes
+- [x] 4.10 Detect worker and browser exits and attribute them to the in-flight test; verify a fixture that kills its worker produces a `failed` result with a crash cause and the next test runs in a fresh worker
+- [x] 4.11 Delete `isolated-vm`, `worker-entry.ts`, and `js-runtime.ts`; verify no runtime path contains `fn.toString`, `new Function`, `eval`, or `isolated-vm`
+- [x] 4.12 Resolve the Node loader scope: support native TypeScript stripping for Phase 0 fixtures and fail unsupported syntax loudly; verify a JSX or decorator fixture produces a clear file-level failure rather than a skip
 
 ## 5. CLI and reporters
 
