@@ -156,13 +156,34 @@ fn collect_directory(
 }
 
 fn absolute_pattern(pattern: &str, cwd: &Path) -> String {
-    let normalized = pattern.replace('\\', "/");
+    let normalized = normalize_pattern_path(pattern);
     if Path::new(pattern).is_absolute() {
         normalized
     } else {
-        let escaped = Pattern::escape(&cwd.to_string_lossy()).replace('\\', "/");
+        let escaped = Pattern::escape(&strip_verbatim_prefix(&cwd.to_string_lossy()));
+        let escaped = escaped.replace('\\', "/");
         format!("{}/{}", escaped.trim_end_matches('/'), normalized)
     }
+}
+
+fn normalize_pattern_path(path: &str) -> String {
+    strip_verbatim_prefix(path).replace('\\', "/")
+}
+
+#[cfg(windows)]
+fn strip_verbatim_prefix(path: &str) -> String {
+    if let Some(rest) = path.strip_prefix("\\\\?\\UNC\\") {
+        format!("\\\\{rest}")
+    } else if let Some(rest) = path.strip_prefix("\\\\?\\") {
+        rest.to_string()
+    } else {
+        path.to_string()
+    }
+}
+
+#[cfg(not(windows))]
+fn strip_verbatim_prefix(path: &str) -> String {
+    path.to_string()
 }
 
 fn resolve(cwd: &Path, path: &str) -> PathBuf {

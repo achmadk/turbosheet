@@ -768,7 +768,10 @@ fn stop_child(child: &mut Child) {
 }
 
 fn describe_status(status: ExitStatus) -> String {
-    status.to_string()
+    match status.code() {
+        Some(code) => format!("exit status: {code}"),
+        None => status.to_string(),
+    }
 }
 
 fn describe_with_stderr(status: ExitStatus, stderr: String) -> String {

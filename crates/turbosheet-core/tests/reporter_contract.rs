@@ -73,12 +73,15 @@ fn golden_reports_match() {
         let actual = render(kind);
         let path = golden_path(kind);
         match fs::read_to_string(&path) {
-            Ok(expected) if expected == actual => {}
-            Ok(expected) => mismatches.push(format!(
-                "### {} (golden: {})\n--- expected ---\n{expected}\n--- actual ---\n{actual}",
-                kind,
-                path.display()
-            )),
+            Ok(expected) if expected.replace("\r\n", "\n") == actual => {}
+            Ok(expected) => {
+                let expected = expected.replace("\r\n", "\n");
+                mismatches.push(format!(
+                    "### {} (golden: {})\n--- expected ---\n{expected}\n--- actual ---\n{actual}",
+                    kind,
+                    path.display()
+                ));
+            }
             Err(_) => mismatches.push(format!(
                 "### {} (missing golden: {})\n--- actual ---\n{actual}",
                 kind,
