@@ -193,3 +193,6 @@ Phase 0 is complete only when all of the following are demonstrated by a command
 9. `openspec list` no longer shows the three withdrawn changes, and `openspec validate --all` passes for every remaining spec (after the pre-existing `readme` and `roadmap-section` specs are repaired or retired).
 
 The executable plan for this gate is `openspec/changes/phase-0-honest-spine/`.
+
+Exit-verification commands and outputs are recorded in
+[the change summary](openspec/changes/phase-0-honest-spine/proposal.md#exit-verification).

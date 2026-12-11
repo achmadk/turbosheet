@@ -117,9 +117,9 @@ Their content remains in git history. Useful roadmap material is preserved in `d
 These do not change the Phase 0 scope and are tracked in `tasks.md`:
 
 - Which Node LTS lines to pin (decide from the release schedule at implementation time; Node 18/20 are dropped from the Phase 0 support claim).
-- Whether the Phase 0 `page` fixture uses the existing Chromium engine directly or a minimal CDP wrapper (decide against the first three meta-fixtures).
 
 Resolved during implementation:
 
+- The Phase 0 `page` fixture uses the existing Chromium engine directly (`launch` → `newContext` → `newPage` → `close`). A minimal CDP wrapper would duplicate the chromiumoxide lifecycle that `packages/test/src/browser.ts` already drives, so it would add untested code without removing any. The fixture is verified by the browser meta-fixture, which navigates a `data:` URL and checks a fresh page per test.
 - `cli/tsheet.js` stays as a compatibility shim: it delegates `test` to the Rust binary and serves `--version` / `test --help` without loading the native module.
 - The local transport is loopback TCP with a one-run token; the framed protocol is unchanged.

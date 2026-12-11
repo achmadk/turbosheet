@@ -1,7 +1,7 @@
 {
   "name": "turbosheet",
   "version": "0.1.0",
-  "description": "TurboSheet - High-performance Rust browser automation for Node.js. 3x faster than Playwright, 50% less memory.",
+  "description": "TurboSheet - Rust browser automation and test runner for Node.js.",
   "keywords": [
     "ai-agent",
     "browser-automation",

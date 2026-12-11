@@ -13,6 +13,8 @@ export interface LaunchOptions {
   headless?: boolean;
   /** Additional command-line arguments passed to the browser */
   args?: string[];
+  /** Accept JavaScript dialogs instead of dismissing them (default: false) */
+  acceptDialogs?: boolean;
   [key: string]: unknown;
 }
 

@@ -236,33 +236,45 @@ pub trait PageEngine: Send + Sync {
     // ── Storage API ──────────────────────────────────────────
     /// Retrieve all localStorage entries as a JSON string.
     async fn get_local_storage(&self) -> Result<HashMap<String, String>, TurbosheetError> {
-        Ok(HashMap::new())
+        Err(TurbosheetError::Other(
+            "storage access not supported on this engine".into(),
+        ))
     }
     /// Set multiple localStorage entries at once (from key-value pairs).
     async fn set_local_storage(
         &self,
         _items: HashMap<String, String>,
     ) -> Result<(), TurbosheetError> {
-        Ok(())
+        Err(TurbosheetError::Other(
+            "storage access not supported on this engine".into(),
+        ))
     }
     /// Clear all localStorage entries.
     async fn clear_local_storage(&self) -> Result<(), TurbosheetError> {
-        Ok(())
+        Err(TurbosheetError::Other(
+            "storage access not supported on this engine".into(),
+        ))
     }
     /// Retrieve all sessionStorage entries as a JSON string.
     async fn get_session_storage(&self) -> Result<HashMap<String, String>, TurbosheetError> {
-        Ok(HashMap::new())
+        Err(TurbosheetError::Other(
+            "storage access not supported on this engine".into(),
+        ))
     }
     /// Set multiple sessionStorage entries at once (from key-value pairs).
     async fn set_session_storage(
         &self,
         _items: HashMap<String, String>,
     ) -> Result<(), TurbosheetError> {
-        Ok(())
+        Err(TurbosheetError::Other(
+            "storage access not supported on this engine".into(),
+        ))
     }
     /// Clear all sessionStorage entries.
     async fn clear_session_storage(&self) -> Result<(), TurbosheetError> {
-        Ok(())
+        Err(TurbosheetError::Other(
+            "storage access not supported on this engine".into(),
+        ))
     }
 
     /// Set the well-known page identifier used to dispatch N-API events
@@ -278,13 +290,17 @@ pub trait PageEngine: Send + Sync {
         _color_scheme: Option<String>,
         _reduced_motion: Option<String>,
     ) -> Result<(), TurbosheetError> {
-        Ok(())
+        Err(TurbosheetError::Other(
+            "media emulation not supported on this engine".into(),
+        ))
     }
 
     // ── Network Condition Overrides ──────────────────────────────
     /// Toggle offline mode for the page.
     async fn set_offline(&self, _offline: bool) -> Result<(), TurbosheetError> {
-        Ok(())
+        Err(TurbosheetError::Other(
+            "offline mode not supported on this engine".into(),
+        ))
     }
     /// Throttle network with latency (ms), download (bps), upload (bps).
     async fn throttle(
@@ -293,7 +309,9 @@ pub trait PageEngine: Send + Sync {
         _download: f64,
         _upload: f64,
     ) -> Result<(), TurbosheetError> {
-        Ok(())
+        Err(TurbosheetError::Other(
+            "network throttling not supported on this engine".into(),
+        ))
     }
 
     // ── WebSocket Frame Interception ──────────────────────────
@@ -387,7 +405,7 @@ mod tests {
             &self,
             _: Option<ContextOptions>,
         ) -> Result<Arc<dyn ContextEngine>, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn close(&self) -> Result<(), TurbosheetError> {
             Ok(())
@@ -402,7 +420,7 @@ mod tests {
     #[async_trait]
     impl ContextEngine for TestContextEngine {
         async fn new_page(&self) -> Result<Arc<dyn PageEngine>, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn pages(&self) -> Result<Vec<Arc<dyn PageEngine>>, TurbosheetError> {
             Ok(vec![])
@@ -437,12 +455,12 @@ mod tests {
     }
 
     /// Minimal page engine for ownership-model tests.
-    /// Most methods panic — only `close()` is exercised by the cascade path.
+    /// Most methods return a typed error; only `close()` is exercised by the cascade path.
     struct TestPageEngine;
     #[async_trait]
     impl PageEngine for TestPageEngine {
         async fn goto(&self, _: &str, _: LoadState) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         fn url(&self) -> String {
             String::new()
@@ -451,139 +469,139 @@ mod tests {
             &self,
             _: Option<ScreenshotOptions>,
         ) -> Result<Vec<u8>, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn close(&self) -> Result<(), TurbosheetError> {
             Ok(())
         }
         async fn evaluate(&self, _: &str) -> Result<String, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn content(&self) -> Result<String, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn title(&self) -> Result<String, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn click(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn dblclick(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn right_click(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn hover(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn fill(&self, _: &str, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn check(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn uncheck(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn select(&self, _: &str, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn focus(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn blur(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn scroll_into_view(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn text_content(&self, _: &str) -> Result<Option<String>, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn inner_text(&self, _: &str) -> Result<String, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn inner_html(&self, _: &str) -> Result<String, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn get_attribute(&self, _: &str, _: &str) -> Result<Option<String>, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn is_visible(&self, _: &str) -> Result<bool, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn is_enabled(&self, _: &str) -> Result<bool, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn is_disabled(&self, _: &str) -> Result<bool, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn locator_screenshot(
             &self,
             _: &str,
             _: Option<ScreenshotOptions>,
         ) -> Result<Vec<u8>, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn bounding_box(
             &self,
             _: &str,
         ) -> Result<Option<crate::page::Rect>, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn drag_and_drop(&self, _: &str, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn press(&self, _: &str, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn press_sequentially(&self, _: &str, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn set_input_files(&self, _: &str, _: Vec<String>) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn set_viewport_size(&self, _: u32, _: u32) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn viewport_size(
             &self,
         ) -> Result<Option<crate::page::ViewportSize>, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn reload(&self) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn go_back(&self) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn go_forward(&self) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn wait_for_request(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn wait_for_response(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn wait_for_selector(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn evaluate_handle(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn add_script_tag(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn add_style_tag(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn expose_function(&self, _: &str, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn set_content(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn get_local_storage(&self) -> Result<HashMap<String, String>, TurbosheetError> {
             Ok(HashMap::new())
@@ -614,13 +632,13 @@ mod tests {
             _: &str,
             _: Vec<serde_json::Value>,
         ) -> Result<serde_json::Value, TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn inject_core_script(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         async fn register_binding(&self, _: &str) -> Result<(), TurbosheetError> {
-            unimplemented!()
+            Err(TurbosheetError::Other("unused test engine method".into()))
         }
         fn global_name(&self) -> &str {
             "__ts_g_test"

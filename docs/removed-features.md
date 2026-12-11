@@ -57,3 +57,32 @@ reachable:
   unregister helpers in `src/network/events.rs`. The dispatch path used by
   `page.on(...)` and `context.on(...)` remains.
 - Unused fields and imports that only existed to support the code above.
+
+## Silent stubs replaced with typed errors
+
+The Phase 0 audit removed the remaining silent placeholders in compiled
+modules:
+
+- `PageEngine` storage accessors, `emulate_media`, `set_offline`, and
+  `throttle` in `crates/turbosheet-napi/src/engine/mod.rs` used to return an
+  empty map or `Ok(())`. They now return a typed unsupported error. The
+  Chromium engine overrides every one of them, so the production path is
+  unchanged.
+- The mock engines in the same file's test module used 47
+  `unimplemented!()` arms. They return a typed error instead; no test relied
+  on a panic.
+- Feature-gated `trace_*` and `visual_*` functions in
+  `crates/turbosheet-napi/src/lib.rs` used to `panic!` when a feature was off.
+  They now return `napi::Error` with the required feature named.
+- JavaScript dialogs are no longer auto-accepted after a fixed five-second
+  sleep. The policy comes from the `acceptDialogs` launch option, defaults to
+  dismiss, and is applied when the CDP event arrives
+  (`crates/turbosheet-napi/src/dialog.rs`).
+- Actionability waits no longer poll on a page-lifetime interval. The injected
+  script watches DOM, scroll, resize, transition, animation, fonts, and a
+  bounded animation-frame chain before timing out.
+
+Kept as successful no-ops on purpose: `set_page_id` (used by non-Chromium
+event dispatch), fetch interception enable/disable (documented Chromium-only,
+typed error when enabled elsewhere), and `disable_websocket_interception`
+(idempotent teardown; enabling it returns a typed error).

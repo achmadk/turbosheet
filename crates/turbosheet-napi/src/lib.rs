@@ -6,6 +6,7 @@ mod binary_manager;
 mod browser;
 pub mod component;
 mod context;
+mod dialog;
 pub mod engine;
 mod error;
 pub mod events;
@@ -121,8 +122,10 @@ pub fn trace_events_to_json() -> Result<String> {
 
 #[cfg(not(feature = "traces"))]
 #[napi]
-pub fn trace_start_recording() {
-    panic!("Trace feature not enabled. Build with --features traces");
+pub fn trace_start_recording() -> Result<()> {
+    Err(napi::Error::from_reason(
+        "Trace feature not enabled. Build with --features traces",
+    ))
 }
 
 #[cfg(not(feature = "traces"))]
@@ -134,25 +137,33 @@ pub fn trace_clear() {
 #[cfg(not(feature = "traces"))]
 #[napi]
 pub fn trace_stop_and_serialize(_test_name: String) -> Result<Buffer> {
-    panic!("Trace feature not enabled. Build with --features traces");
+    Err(napi::Error::from_reason(
+        "Trace feature not enabled. Build with --features traces",
+    ))
 }
 
 #[cfg(not(feature = "traces"))]
 #[napi]
 pub fn trace_load_and_deserialize(_data: Buffer) -> Result<napi::JsObject> {
-    panic!("Trace feature not enabled. Build with --features traces");
+    Err(napi::Error::from_reason(
+        "Trace feature not enabled. Build with --features traces",
+    ))
 }
 
 #[cfg(not(feature = "traces"))]
 #[napi]
-pub fn trace_generate_viewer_html() -> String {
-    panic!("Trace feature not enabled. Build with --features traces");
+pub fn trace_generate_viewer_html() -> Result<String> {
+    Err(napi::Error::from_reason(
+        "Trace feature not enabled. Build with --features traces",
+    ))
 }
 
 #[cfg(not(feature = "traces"))]
 #[napi]
 pub fn trace_write_viewer_to_file(_path: String) -> Result<()> {
-    panic!("Trace feature not enabled. Build with --features traces");
+    Err(napi::Error::from_reason(
+        "Trace feature not enabled. Build with --features traces",
+    ))
 }
 
 #[cfg(feature = "visual")]
@@ -240,7 +251,9 @@ pub fn visual_compare_screenshots(
     _baseline: Buffer,
     _threshold: Option<f64>,
 ) -> Result<String> {
-    panic!("Visual feature not enabled. Build with --features visual");
+    Err(napi::Error::from_reason(
+        "Visual feature not enabled. Build with --features visual",
+    ))
 }
 
 #[cfg(not(feature = "visual"))]
@@ -250,7 +263,9 @@ pub fn visual_save_snapshot(
     _path: String,
     _options: Option<String>,
 ) -> Result<()> {
-    panic!("Visual feature not enabled. Build with --features visual");
+    Err(napi::Error::from_reason(
+        "Visual feature not enabled. Build with --features visual",
+    ))
 }
 
 #[cfg(not(feature = "visual"))]
@@ -260,7 +275,9 @@ pub fn visual_generate_diff_image(
     _baseline: Buffer,
     _threshold: Option<f64>,
 ) -> Result<Buffer> {
-    panic!("Visual feature not enabled. Build with --features visual");
+    Err(napi::Error::from_reason(
+        "Visual feature not enabled. Build with --features visual",
+    ))
 }
 
 #[cfg(feature = "video")]

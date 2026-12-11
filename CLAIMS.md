@@ -1,0 +1,33 @@
+# Claims Ledger
+
+Every public claim in [README.md](./README.md), [PROGRESS.md](./PROGRESS.md),
+and `package.json` must appear here with evidence. `node scripts/check-claims.mjs`
+fails when a claim has no evidence or when an unmeasured performance, maturity,
+or completion claim reappears in those files.
+
+Evidence names a test, command, or checked-in file. A date records the last time
+the evidence was run or read against the current tree.
+
+| ID          | Claim                                                                                                                                 | Evidence                                                                                                                                 | Last verified |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| C-CLI-1     | The shipped CLI implements `tsheet test`, `tsheet --help`, and `tsheet --version`.                                                    | `crates/turbosheet-cli/tests/cli.rs` (`version_and_help_are_available`, `explicit_path_runs_and_succeeds`)                               | 2026-12-11    |
+| C-CLI-2     | `tsheet test` accepts explicit files, directories, globs, `--reporter`, `--workers`, `--retries`, and `--timeout`.                    | `crates/turbosheet-cli/src/main.rs`; `crates/turbosheet-cli/tests/cli.rs` (`options_control_workers_retries_and_timeout`)                | 2026-12-11    |
+| C-CLI-3     | The CLI reports through list, line, dot, JSON, JUnit, HTML, and GitHub reporters.                                                     | `crates/turbosheet-cli/tests/meta_corpus.rs` (`every_reporter_renders_the_corpus`)                                                       | 2026-12-11    |
+| C-RUN-1     | Test files are imported as real ES modules, so closures, static imports, dynamic imports, and top-level `await` work.                 | `meta/fixtures/features/{closure,static-import,dynamic-import,top-level-await}.tsheet.ts`; `every_fixture_matches_the_expected_manifest` | 2026-12-11    |
+| C-RUN-2     | The runner reports exactly one of passed, failed, timedOut, skipped, fixme, expectedFailure, flaky, or interrupted.                   | `meta/expected.json`; `every_fixture_matches_the_expected_manifest`                                                                      | 2026-12-11    |
+| C-RUN-3     | Skips and fixmes do not execute their bodies; an expected failure that passes is a failure; a fail-then-pass retry is flaky.          | `meta/fixtures/outcomes/*`; `meta/fixtures/modifiers/*`; `every_fixture_matches_the_expected_manifest`                                   | 2026-12-11    |
+| C-RUN-4     | Nested suites run parent hooks before child hooks, tear down child hooks first, and run `afterAll` once per suite.                    | `meta/fixtures/hooks/*`; `every_fixture_matches_the_expected_manifest`                                                                   | 2026-12-11    |
+| C-RUN-5     | Collection errors, zero collected tests, and worker crashes are reported failures, not green runs.                                    | `meta/fixtures/failures/*`; `every_fixture_matches_the_expected_manifest`                                                                | 2026-12-11    |
+| C-RUN-6     | Logs are attributed to the test that wrote them and appear in JSON, JUnit, HTML, and terminal reporters.                              | `meta/fixtures/features/logs.tsheet.ts`; `every_reporter_renders_the_corpus`                                                             | 2026-12-11    |
+| C-RUN-7     | Exit code is zero only for passed, skipped, fixme, expectedFailure, and flaky results.                                                | `meta/expected.json` exit codes; `every_fixture_matches_the_expected_manifest`                                                           | 2026-12-11    |
+| C-SAFE-1    | The Chromium launcher does not inject `--no-sandbox` by default; sandbox flags are explicit user arguments.                           | `crates/turbosheet-napi/src/engine/chromium.rs` (`launch_does_not_inject_no_sandbox_by_default`)                                         | 2026-12-11    |
+| C-SAFE-2    | Unsupported engine operations and feature-gated tracing/visual calls return typed errors instead of panicking or silently succeeding. | `crates/turbosheet-napi/src/engine/mod.rs`; `crates/turbosheet-napi/src/lib.rs`; `docs/removed-features.md`                              | 2026-12-11    |
+| C-SAFE-3    | Dialogs are dismissed by default and accepted only when configured; the policy is applied on the CDP event without a fixed sleep.     | `crates/turbosheet-napi/src/dialog.rs`; `crates/turbosheet-napi/src/engine/chromium.rs`                                                  | 2026-12-11    |
+| C-SAFE-4    | Actionability waits are event-driven and bounded by the test timeout, not a page-lifetime interval.                                   | `js/src/injected-actions.ts` (`waitForActionability`)                                                                                    | 2026-12-11    |
+| C-BROWSER-1 | The `page` fixture drives the existing Chromium engine (`launch` → `newContext` → `newPage` → `close`); no second CDP wrapper exists. | `packages/test/src/browser.ts`; `packages/test/src/fixtures.ts`; `DECISIONS.md`                                                          | 2026-12-11    |
+| C-BUILD-1   | CI defines a locked six-target build matrix and a feature matrix for default, no-default, and all-features builds.                    | `.github/workflows/ci.yml` (`build`, `features`)                                                                                         | 2026-12-11    |
+| C-BUILD-2   | The pure-Rust core and CLI build without Node or a browser.                                                                           | `cargo build -p turbosheet-core -p turbosheet-cli --offline`                                                                             | 2026-12-11    |
+| C-PERF-1    | No unmeasured speed or memory advantage over another framework is claimed.                                                            | `package.json` description; `scripts/check-claims.mjs`                                                                                   | 2026-12-11    |
+
+Product maturity is not claimed. [STATUS.md](./STATUS.md) reports meta-test
+corpus coverage only, and explicitly says it is not product completeness.

@@ -4,12 +4,14 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
-  fmt: {},
+  fmt: {
+    ignorePatterns: ["meta/fixtures/**", "STATUS.md"],
+  },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
-    ignorePatterns: ["vscode-extension/**"],
+    ignorePatterns: ["vscode-extension/**", "meta/fixtures/**"],
   },
   test: {
     // Vitest v4 compatibility: preserve mock call history.

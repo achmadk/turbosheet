@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { CollectionFailure, loadFile } from "../src/loader.ts";
 import { getRegistry } from "../src/index.ts";
@@ -8,7 +9,7 @@ const fixtures = resolve("packages/test/fixtures");
 let tempDir = "";
 
 beforeAll(async () => {
-  tempDir = await mkdtemp("/tmp/opencode/turbosheet-loader-");
+  tempDir = await mkdtemp(join(tmpdir(), "turbosheet-loader-"));
 });
 
 afterAll(async () => {

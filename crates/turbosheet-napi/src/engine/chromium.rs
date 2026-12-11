@@ -71,12 +71,6 @@ impl ChromiumEngine {
     pub async fn launch(options: LaunchOptions) -> Result<Self, TurbosheetError> {
         let mut builder = BrowserConfig::builder();
 
-        // On Linux, Chrome requires --no-sandbox when running in environments
-        // without proper sandbox (containers, CI, etc).
-        if cfg!(target_os = "linux") {
-            builder = builder.arg("--no-sandbox");
-        }
-
         if !options.headless.unwrap_or(true) {
             builder = builder.with_head();
         }
@@ -393,14 +387,18 @@ async fn setup_page_engine(
                     crate::network::events::dispatch_event(&pid, "dialog", &payload.to_string());
 
                     let page_for_dialog = page_clone.clone();
-                    tokio::spawn(async move {
-                        tokio::time::sleep(Duration::from_secs(5)).await;
-                        let params = chromiumoxide::cdp::browser_protocol::page::HandleJavaScriptDialogParams::builder()
-                            .accept(true)
-                            .build()
-                            .unwrap();
-                        let _ = page_for_dialog.execute(params).await;
-                    });
+                    let accept = crate::dialog::accept_dialogs();
+                    let params = chromiumoxide::cdp::browser_protocol::page::HandleJavaScriptDialogParams::builder()
+                        .accept(accept)
+                        .build();
+                    match params {
+                        Ok(params) => {
+                            if let Err(e) = page_for_dialog.execute(params).await {
+                                tracing::warn!("Failed to handle dialog: {}", e);
+                            }
+                        }
+                        Err(e) => tracing::warn!("Failed to build dialog handler: {}", e),
+                    }
                 }
                 Some(console) = console_events.next() => {
                     let args: Vec<String> = console.args.iter()
@@ -2959,6 +2957,15 @@ mod tests {
         assert_eq!(KEY_CODE_MAP.get("a"), None);
         assert_eq!(KEY_CODE_MAP.get("z"), None);
         assert_eq!(KEY_CODE_MAP.get("0"), None);
+    }
+
+    /// Sandboxing stays on unless the caller explicitly passes `--no-sandbox`
+    /// through `LaunchOptions.args`.
+    #[test]
+    fn launch_does_not_inject_no_sandbox_by_default() {
+        let source = include_str!("chromium.rs");
+        assert!(!source.contains("builder.arg(\"--no-sandbox\")"));
+        assert!(source.contains("builder = builder.arg(arg)"));
     }
 
     /// Integration test requiring a running browser.

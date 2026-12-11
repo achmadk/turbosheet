@@ -1,0 +1,820 @@
+{
+  "fixtures": [
+    {
+      "file": "meta/fixtures/outcomes/passed.tsheet.ts",
+      "covers": ["outcome:passed"],
+      "expected": [
+        {
+          "name": "passes",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/outcomes/failed-throw.tsheet.ts",
+      "covers": ["outcome:failed", "failure:throw"],
+      "expected": [
+        {
+          "name": "throws",
+          "outcome": "failed",
+          "errorContains": "boom"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/outcomes/failed-assert.tsheet.ts",
+      "covers": ["failure:assertion"],
+      "expected": [
+        {
+          "name": "asserts",
+          "outcome": "failed",
+          "errorContains": "assertion failed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/outcomes/timed-out.tsheet.ts",
+      "covers": ["outcome:timedOut", "failure:timeout"],
+      "args": ["--timeout", "100"],
+      "expected": [
+        {
+          "name": "waits",
+          "outcome": "timedOut",
+          "errorContains": "timed out"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/outcomes/skipped.tsheet.ts",
+      "covers": ["outcome:skipped"],
+      "expected": [
+        {
+          "name": "skipped",
+          "outcome": "skipped"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/outcomes/fixme.tsheet.ts",
+      "covers": ["outcome:fixme"],
+      "expected": [
+        {
+          "name": "fixme",
+          "outcome": "fixme"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/outcomes/expected-failure.tsheet.ts",
+      "covers": ["outcome:expectedFailure"],
+      "expected": [
+        {
+          "name": "expected failure",
+          "outcome": "expectedFailure"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/outcomes/unexpected-pass.tsheet.ts",
+      "covers": ["outcome:failed"],
+      "expected": [
+        {
+          "name": "unexpected pass",
+          "outcome": "failed",
+          "errorContains": "expected to fail but passed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/outcomes/flaky.tsheet.ts",
+      "covers": ["outcome:flaky", "failure:flakyRetry"],
+      "args": ["--retries", "1"],
+      "expected": [
+        {
+          "name": "flaky",
+          "outcome": "flaky"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/outcomes/retry-exhausted.tsheet.ts",
+      "covers": ["failure:flakyRetry"],
+      "args": ["--retries", "1"],
+      "expected": [
+        {
+          "name": "always fails",
+          "outcome": "failed",
+          "errorContains": "attempt 2"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/outcomes/interrupted.tsheet.ts",
+      "covers": ["outcome:interrupted"],
+      "args": ["--timeout", "5000"],
+      "interrupt": true,
+      "expected": [
+        {
+          "name": "waits for interrupt",
+          "outcome": "interrupted"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/modifiers/only.tsheet.ts",
+      "covers": ["modifier:only"],
+      "expected": [
+        {
+          "name": "focused",
+          "outcome": "passed"
+        },
+        {
+          "name": "skipped sibling",
+          "outcome": "skipped"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/modifiers/skip.tsheet.ts",
+      "covers": ["modifier:skip"],
+      "expected": [
+        {
+          "name": "skipped",
+          "outcome": "skipped"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/modifiers/fixme.tsheet.ts",
+      "covers": ["modifier:fixme"],
+      "expected": [
+        {
+          "name": "fixme",
+          "outcome": "fixme"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/modifiers/fail.tsheet.ts",
+      "covers": ["modifier:fail"],
+      "expected": [
+        {
+          "name": "expected failure",
+          "outcome": "expectedFailure"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/modifiers/slow.tsheet.ts",
+      "covers": ["modifier:slow"],
+      "args": ["--timeout", "200"],
+      "expected": [
+        {
+          "name": "slow passes",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/modifiers/suite-skip.tsheet.ts",
+      "covers": ["modifier:suiteSkip"],
+      "expected": [
+        {
+          "name": "inside",
+          "outcome": "skipped"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/modifiers/suite-fixme.tsheet.ts",
+      "covers": ["modifier:suiteFixme"],
+      "expected": [
+        {
+          "name": "inside",
+          "outcome": "fixme"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/modifiers/suite-fail.tsheet.ts",
+      "covers": ["modifier:suiteFail"],
+      "expected": [
+        {
+          "name": "inside",
+          "outcome": "expectedFailure"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/modifiers/suite-slow.tsheet.ts",
+      "covers": ["modifier:suiteSlow"],
+      "args": ["--timeout", "100"],
+      "expected": [
+        {
+          "name": "inside",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/modifiers/describe-only.tsheet.ts",
+      "covers": ["modifier:describeOnly"],
+      "expected": [
+        {
+          "name": "inside focused",
+          "outcome": "passed"
+        },
+        {
+          "name": "outside",
+          "outcome": "skipped"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/hooks/nested-order.tsheet.ts",
+      "covers": ["hook:nestedOrder"],
+      "expected": [
+        {
+          "name": "observes hook order",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/hooks/before-all-failure.tsheet.ts",
+      "covers": ["hook:beforeAllFailure", "failure:beforeAll"],
+      "expected": [
+        {
+          "name": "never runs",
+          "outcome": "failed",
+          "errorContains": "before all failed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/hooks/before-each-failure.tsheet.ts",
+      "covers": ["hook:beforeEachFailure", "failure:beforeEach"],
+      "expected": [
+        {
+          "name": "blocked",
+          "outcome": "failed",
+          "errorContains": "before each failed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/hooks/after-each-failure.tsheet.ts",
+      "covers": ["hook:afterEachFailure", "failure:afterEach"],
+      "expected": [
+        {
+          "name": "body passes",
+          "outcome": "failed",
+          "errorContains": "after each failed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/hooks/after-each-runs-after-failure.tsheet.ts",
+      "covers": ["hook:afterEachRuns"],
+      "expected": [
+        {
+          "name": "fails",
+          "outcome": "failed"
+        },
+        {
+          "name": "cleanup ran",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/hooks/after-all-once.tsheet.ts",
+      "covers": ["hook:afterAllOnce"],
+      "expected": [
+        {
+          "name": "runs",
+          "outcome": "passed"
+        },
+        {
+          "name": "after all ran once",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/hooks/after-all-after-before-all-failure.tsheet.ts",
+      "covers": ["hook:afterAllRuns"],
+      "expected": [
+        {
+          "name": "never runs",
+          "outcome": "failed"
+        },
+        {
+          "name": "after all ran",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/hooks/shared-state.tsheet.ts",
+      "covers": ["hook:sharedState"],
+      "expected": [
+        {
+          "name": "sees hook state",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/hooks/before-all-once.tsheet.ts",
+      "covers": ["hook:beforeAllOnce"],
+      "expected": [
+        {
+          "name": "first sees one call",
+          "outcome": "passed"
+        },
+        {
+          "name": "second sees one call",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/hooks/after-each-with-before-each-failure.tsheet.ts",
+      "covers": ["hook:afterEachRuns"],
+      "expected": [
+        {
+          "name": "fails in before each",
+          "outcome": "failed"
+        },
+        {
+          "name": "after each ran",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/hooks/before-each-parent-child.tsheet.ts",
+      "covers": ["hook:nestedOrder"],
+      "expected": [
+        {
+          "name": "sees both hooks",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/hooks/after-all-parent-child.tsheet.ts",
+      "covers": ["hook:afterAllOrder"],
+      "expected": [
+        {
+          "name": "runs",
+          "outcome": "passed"
+        }
+      ],
+      "logsContain": ["afterAll order:inner afterAll,outer afterAll"],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/hooks/after-each-order.tsheet.ts",
+      "covers": ["hook:teardownOrder"],
+      "expected": [
+        {
+          "name": "first",
+          "outcome": "passed"
+        },
+        {
+          "name": "sees teardown order",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/closure.tsheet.ts",
+      "covers": ["feature:closure"],
+      "expected": [
+        {
+          "name": "closes over value",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/static-import.tsheet.ts",
+      "covers": ["feature:staticImport"],
+      "expected": [
+        {
+          "name": "imports a helper statically",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/top-level-await.tsheet.ts",
+      "covers": ["feature:topLevelAwait"],
+      "expected": [
+        {
+          "name": "awaits at top level",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/module-state.tsheet.ts",
+      "covers": ["feature:moduleState"],
+      "expected": [
+        {
+          "name": "writes module state",
+          "outcome": "passed"
+        },
+        {
+          "name": "reads module state",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/dynamic-import.tsheet.ts",
+      "covers": ["feature:dynamicImport"],
+      "expected": [
+        {
+          "name": "imports a helper dynamically",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/async-test.tsheet.ts",
+      "covers": ["feature:async"],
+      "expected": [
+        {
+          "name": "awaits async work",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/logs.tsheet.ts",
+      "covers": ["feature:logs"],
+      "expected": [
+        {
+          "name": "logs and passes",
+          "outcome": "passed"
+        }
+      ],
+      "logsContain": ["module loaded", "hello from meta", "stderr from meta"],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/data-url.tsheet.ts",
+      "covers": ["feature:dataUrl"],
+      "expected": [
+        {
+          "name": "fetches a data url",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/local-server.tsheet.ts",
+      "covers": ["feature:localServer"],
+      "expected": [
+        {
+          "name": "fetches a local server",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/fixtures-test.tsheet.ts",
+      "covers": ["feature:testFixture", "feature:teardownOrder"],
+      "expected": [
+        {
+          "name": "uses a test fixture",
+          "outcome": "passed"
+        },
+        {
+          "name": "tears the fixture down",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/fixtures-worker.tsheet.ts",
+      "covers": ["feature:workerFixture"],
+      "expected": [
+        {
+          "name": "first test",
+          "outcome": "passed"
+        },
+        {
+          "name": "second test",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/fixture-teardown-order.tsheet.ts",
+      "covers": ["feature:teardownOrder"],
+      "expected": [
+        {
+          "name": "uses two fixtures",
+          "outcome": "passed"
+        },
+        {
+          "name": "tears down in reverse",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/fixture-setup-failure.tsheet.ts",
+      "covers": ["feature:fixtureSetupFailure"],
+      "expected": [
+        {
+          "name": "fails in setup",
+          "outcome": "failed",
+          "errorContains": "fixture setup failed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/features/fixture-use-once.tsheet.ts",
+      "covers": ["feature:fixtureUseOnce"],
+      "expected": [
+        {
+          "name": "uses a fixture twice",
+          "outcome": "failed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/features/console-error.tsheet.ts",
+      "covers": ["feature:stderr"],
+      "expected": [
+        {
+          "name": "writes to stderr",
+          "outcome": "passed"
+        }
+      ],
+      "logsContain": ["error channel"],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/stderr-only.tsheet.ts",
+      "covers": ["feature:stderr"],
+      "expected": [
+        {
+          "name": "writes only to stderr",
+          "outcome": "passed"
+        }
+      ],
+      "logsContain": ["only stderr"],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/features/thrown-string.tsheet.ts",
+      "covers": ["failure:throw"],
+      "expected": [
+        {
+          "name": "throws a string",
+          "outcome": "failed",
+          "errorContains": "plain string"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/features/assertion-message.tsheet.ts",
+      "covers": ["failure:assertion"],
+      "expected": [
+        {
+          "name": "reports an assertion",
+          "outcome": "failed",
+          "errorContains": "expected 1 to equal 2"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/failures/zero-collected.tsheet.ts",
+      "covers": ["failure:zeroCollected"],
+      "expected": [
+        {
+          "name": "<collection>",
+          "outcome": "failed",
+          "errorContains": "no tests"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/failures/top-level-throw.tsheet.ts",
+      "covers": ["failure:topLevelThrow"],
+      "expected": [
+        {
+          "name": "<collection>",
+          "outcome": "failed",
+          "errorContains": "top level boom"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/failures/parse-error.tsheet.ts",
+      "covers": ["failure:parse"],
+      "expected": [
+        {
+          "name": "<collection>",
+          "outcome": "failed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/failures/import-missing.tsheet.ts",
+      "covers": ["failure:import"],
+      "expected": [
+        {
+          "name": "<collection>",
+          "outcome": "failed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/failures/worker-crash.tsheet.ts",
+      "covers": ["failure:workerCrash"],
+      "expected": [
+        {
+          "name": "crashes the worker",
+          "outcome": "failed",
+          "errorContains": "worker crashed"
+        },
+        {
+          "name": "runs after the crash",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/failures/crash-during-load.tsheet.ts",
+      "covers": ["failure:loadCrash"],
+      "expected": [
+        {
+          "name": "<collection>",
+          "outcome": "failed"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/suites/nested-describe.tsheet.ts",
+      "covers": ["structure:nestedSuite"],
+      "expected": [
+        {
+          "name": "passes deep",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/suites/multiple-tests.tsheet.ts",
+      "covers": ["structure:multiple"],
+      "expected": [
+        {
+          "name": "first",
+          "outcome": "passed"
+        },
+        {
+          "name": "second",
+          "outcome": "passed"
+        },
+        {
+          "name": "third",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/suites/suite-order.tsheet.ts",
+      "covers": ["structure:order"],
+      "expected": [
+        {
+          "name": "first",
+          "outcome": "passed"
+        },
+        {
+          "name": "second",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/suites/sibling-suites.tsheet.ts",
+      "covers": ["structure:siblingSuites"],
+      "expected": [
+        {
+          "name": "left passes",
+          "outcome": "passed"
+        },
+        {
+          "name": "right passes",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/suites/test-after-nested-suite.tsheet.ts",
+      "covers": ["structure:order"],
+      "expected": [
+        {
+          "name": "inside",
+          "outcome": "passed"
+        },
+        {
+          "name": "after",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/suites/repeated-names.tsheet.ts",
+      "covers": ["structure:repeatedNames"],
+      "expected": [
+        {
+          "name": "same name",
+          "outcome": "passed"
+        },
+        {
+          "name": "same name",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
+      "file": "meta/fixtures/suites/three-level-hooks.tsheet.ts",
+      "covers": ["structure:threeLevels"],
+      "expected": [
+        {
+          "name": "sees three hooks",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    }
+  ]
+}

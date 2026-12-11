@@ -7,7 +7,7 @@
     <title>TurboSheet — Rust-Powered Browser Automation</title>
     <meta
       name="description"
-      content="TurboSheet: High-performance Rust browser automation for Node.js. Built-in test runner, component testing, trace viewer, visual regression, and network interception."
+      content="TurboSheet: Rust browser automation and a test runner for Node.js. Pre-release; claims link to evidence."
     />
     <style>
       /* =========================================================
@@ -731,45 +731,45 @@
 
     <!-- ==================== HERO ==================== -->
     <section class="hero" id="hero">
-      <!-- Background -->
       <div class="hero-grid"></div>
       <div class="particles" id="particles"></div>
       <div class="hero-orb hero-orb--cyan"></div>
       <div class="hero-orb hero-orb--warm"></div>
 
       <div class="container hero-content">
-        <p class="label-sm">v0.1.0 · Rust + N-API</p>
+        <p class="label-sm">v0.1.0 · Rust + N-API · pre-release</p>
         <h1>
           Browser automation<br />
-          <span class="accent">at Rust speed.</span>
+          <span class="accent">for Node.js.</span>
         </h1>
         <p>
-          TurboSheet is a high-performance browser automation framework for Node.js, built in Rust
-          via napi-rs. Native test runner, component testing, trace viewer, visual regression, and
-          network interception — all running directly against the browser protocol with zero JSON
-          serialization overhead.
+          TurboSheet is a Rust browser automation and test runner for Node.js. The test runner, CLI,
+          reporters, and Chromium page fixture are exercised by a checked-in corpus. Other engines
+          and features are feature-gated or experimental source.
         </p>
         <div class="hero-actions">
-          <a href="#" class="btn btn--primary">Get Started →</a>
-          <a href="#code" class="btn btn--secondary">View API</a>
+          <a href="#code" class="btn btn--primary">View API</a>
+          <a href="https://github.com/achmadk/turbosheet#readme" class="btn btn--secondary"
+            >Read the docs</a
+          >
         </div>
 
         <div class="hero-stats">
           <div class="hero-stat">
-            <h3>Rust Core</h3>
-            <p>napi-rs native bindings — no JSON-RPC bridge</p>
+            <h3>Rust core</h3>
+            <p>Discovery, scheduling, and reporters in Rust</p>
           </div>
           <div class="hero-stat">
-            <h3>Test Runner</h3>
-            <p>Built-in describe/test/expect with Rust-native execution</p>
+            <h3>Test runner</h3>
+            <p>Real ES modules, hooks, modifiers, and retries</p>
           </div>
           <div class="hero-stat">
-            <h3>Component Tests</h3>
-            <p>Mount React, Vue, or Svelte with locator API</p>
+            <h3>Seven reporters</h3>
+            <p>list, line, dot, JSON, JUnit, HTML, GitHub</p>
           </div>
           <div class="hero-stat">
-            <h3>6 Platforms</h3>
-            <p>Prebuilt binaries for Linux, macOS, Windows · ARM + x64</p>
+            <h3>Claim ledger</h3>
+            <p>Every public claim links to evidence</p>
           </div>
         </div>
       </div>
@@ -778,84 +778,40 @@
     <!-- ==================== FEATURES ==================== -->
     <section id="features">
       <div class="container">
-        <p class="label-sm section-label">Features</p>
-        <h2 style="text-align: center">Everything you need<br />for browser automation.</h2>
+        <p class="label-sm section-label">Verified today</p>
+        <h2 style="text-align: center">What the corpus proves.</h2>
 
         <div class="features-grid">
           <div class="feature-card">
-            <div class="icon">⚡</div>
-            <h3>Rust-Powered Core</h3>
+            <div class="icon">✓</div>
+            <h3>Test runner</h3>
             <p>
-              Every browser interaction runs through Rust via napi-rs. Zero-GC overhead, direct CDP
-              protocol access via chromiumoxide, and native thread-level parallelism out of the box.
+              Outcomes, hooks, modifiers, collection failures, retries, and worker crashes are
+              asserted by <code>meta/expected.json</code>.
             </p>
           </div>
           <div class="feature-card">
-            <div class="icon">▷</div>
-            <h3>Built-in Test Runner</h3>
+            <div class="icon">✓</div>
+            <h3>CLI</h3>
             <p>
-              Describe, test, and expect — all native Rust functions. Multi-reporter output (dot,
-              list, html, json, junit, github), sharding, retries, timeouts, and parallel workers.
+              <code>tsheet test</code>, explicit paths, directories, globs, worker count, retries,
+              and timeouts.
             </p>
           </div>
           <div class="feature-card">
-            <div class="icon">◎</div>
-            <h3>Component Testing</h3>
+            <div class="icon">✓</div>
+            <h3>Reporters</h3>
             <p>
-              Mount React, Vue, or Svelte components directly with <code>mount()</code>. Interact
-              via locator API, get props and state, wait for conditions — all without a separate
-              test framework.
+              All seven reporters render the same corpus, including failure content and logs where
+              supported.
             </p>
           </div>
           <div class="feature-card">
-            <div class="icon">◉</div>
-            <h3>Locator API</h3>
+            <div class="icon">✓</div>
+            <h3>Chromium page fixture</h3>
             <p>
-              Role, text, label, placeholder, alt text, title, and test ID selectors. Chainable
-              filter, first, last, nth. Actions: click, fill, hover, focus, check, select,
-              double-click — matching Playwright's ergonomics.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div class="icon">⊞</div>
-            <h3>Trace Viewer</h3>
-            <p>
-              Record all interactions during test execution. Serialize and deserialize traces,
-              generate an interactive HTML viewer, and export events as JSON for custom analysis.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div class="icon">⊕</div>
-            <h3>Visual Regression</h3>
-            <p>
-              Pixel-level screenshot comparison with configurable thresholds. Generate diff images,
-              save snapshots, and integrate with the test runner for automatic pass/fail判定.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div class="icon">◈</div>
-            <h3>Video Recording</h3>
-            <p>
-              Record browser sessions with configurable FPS, quality, codec (VP8, VP9, H264, H265),
-              and retention policy (always, on-failure, never). Per-page or per-context.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div class="icon">↗</div>
-            <h3>Network Interception</h3>
-            <p>
-              Route, modify, and mock network requests with <code>page.route()</code>. Inspect
-              request/response headers, bodies, and status codes — ideal for testing edge cases and
-              offline scenarios.
-            </p>
-          </div>
-          <div class="feature-card">
-            <div class="icon">⎇</div>
-            <h3>Swarm &amp; CLI</h3>
-            <p>
-              Redis-backed parallel execution across machines with <code>--swarm</code>. CLI
-              includes test runner, codegen, debug mode, migration from Playwright/Cypress, and CI
-              initialization.
+              Source implementation over the existing Chromium engine. It needs a native build and a
+              local Chromium binary.
             </p>
           </div>
         </div>
@@ -866,42 +822,39 @@
     <section class="arch" id="architecture">
       <div class="container">
         <p class="label-sm section-label">Architecture</p>
-        <h2 style="text-align: center">Built for performance,<br />not hype.</h2>
+        <h2 style="text-align: center">Small, typed layers.</h2>
 
         <div class="arch-grid">
           <div class="arch-item">
-            <div class="icon">// napi-rs</div>
-            <h3>Zero-Copy FFI</h3>
+            <div class="icon">// core</div>
+            <h3>Rust orchestration</h3>
             <p>
-              No JSON-RPC bridge between Node.js and the browser driver. Rust communicates directly
-              via napi-rs buffers and function calls — eliminating serialization overhead entirely.
+              Discovery, scheduling, retries, result classification, and reporters live in
+              <code>crates/turbosheet-core</code> and <code>crates/turbosheet-cli</code>.
             </p>
           </div>
           <div class="arch-item">
-            <div class="icon">// chromiumoxide</div>
-            <h3>Direct CDP Protocol</h3>
+            <div class="icon">// worker</div>
+            <h3>Live Node worker</h3>
             <p>
-              Uses the <code>chromiumoxide</code> Rust library for native Chrome DevTools Protocol
-              handling. No subprocess orchestration, no HTTP translation layer — just direct
-              WebSocket commands.
+              Test files are loaded as ES modules. Functions, closures, and hooks stay live; no
+              function is serialized or evaluated from a string.
             </p>
           </div>
           <div class="arch-item">
-            <div class="icon">// engines</div>
-            <h3>Feature-Flagged Engines</h3>
+            <div class="icon">// channel</div>
+            <h3>Framed control channel</h3>
             <p>
-              Chromium is the default and most mature engine. Firefox (WebDriver BiDi) is
-              configurable via the <code>bidi</code> feature flag. WebKit support is under active
-              development behind the <code>webkit</code> feature flag.
+              CLI and worker exchange CBOR frames over a loopback socket; user output is captured
+              separately and attributed to tests.
             </p>
           </div>
           <div class="arch-item">
-            <div class="icon">// wasm</div>
-            <h3>Edge &amp; WASM Targets</h3>
+            <div class="icon">// browser</div>
+            <h3>Existing Chromium engine</h3>
             <p>
-              Experimental compilation target for <code>wasm32-wasi</code> via the
-              <code>edge</code> feature, enabling browser automation from serverless, edge runtime,
-              and lightweight container environments.
+              The page fixture drives <code>launch</code>, <code>newContext</code>,
+              <code>newPage</code>, and <code>close</code> directly, with no second CDP wrapper.
             </p>
           </div>
         </div>
@@ -912,296 +865,42 @@
     <section id="code" class="code-section">
       <div class="container">
         <p class="label-sm section-label">Simple API</p>
-        <h2 style="text-align: center">Write less. Automate more.</h2>
+        <h2 style="text-align: center">Write a test.</h2>
 
         <div class="code-block" style="max-width: 720px; margin-inline: auto">
           <div class="code-header">
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-            <span style="margin-left: auto">example.mjs</span>
+            <span style="margin-left: auto">example.tsheet.ts</span>
           </div>
-          <pre class="code-body"><code><span class="cmt">// Page automation with locator API</span>
-<span class="kw">import</span> { <span class="fn">launch</span>, <span class="fn">test</span>, <span class="fn">expect</span>, <span class="fn">mount</span> } <span class="kw">from</span> <span class="str">'turbosheet'</span>;
+          <pre
+            class="code-body"
+          ><code><span class="kw">import</span> { <span class="fn">describe</span>, <span class="fn">test</span> } <span class="kw">from</span> <span class="str">"../packages/test/src/index.ts"</span>;
 
-<span class="kw">const</span> browser = <span class="kw">await</span> <span class="fn">launch</span>({ headless: <span class="kw">true</span> });
-<span class="kw">const</span> ctx     = <span class="kw">await</span> browser.<span class="fn">newContext</span>();
-<span class="kw">const</span> page    = <span class="kw">await</span> ctx.<span class="fn">newPage</span>();
-<span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">'https://example.com'</span>);
-
-<span class="kw">const</span> button = page.<span class="fn">locator</span>(<span class="str">'button#submit'</span>);
-<span class="kw">await</span> button.<span class="fn">click</span>();
-
-<span class="cmt">// Component testing</span>
-<span class="kw">const</span> component = <span class="kw">await</span> <span class="fn">mount</span>(<span class="str">'&lt;Counter /&gt;'</span>, { framework: <span class="str">'react'</span> });
-<span class="kw">await</span> component.<span class="fn">locator</span>(<span class="str">'button'</span>).<span class="fn">click</span>();
-<span class="kw">const</span> html = <span class="kw">await</span> component.<span class="prop">content</span>();
-
-<span class="cmt">// Built-in test runner</span>
-<span class="fn">test</span>(<span class="str">'homepage loads'</span>, <span class="kw">async</span> () => {
-  <span class="kw">await</span> page.<span class="fn">goto</span>(<span class="str">'https://example.com'</span>);
-  <span class="fn">expect</span>(<span class="kw">await</span> page.<span class="prop">title</span>()).<span class="fn">toBe</span>(<span class="str">'Example Domain'</span>);
+<span class="fn">describe</span>(<span class="str">"example"</span>, () =&gt; {
+  <span class="fn">test</span>(<span class="str">"adds"</span>, () =&gt; {
+    <span class="kw">if</span> (<span class="num">1</span> + <span class="num">1</span> !== <span class="num">2</span>) <span class="kw">throw new</span> <span class="fn">Error</span>(<span class="str">"addition broke"</span>);
+  });
 });</code></pre>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PROGRESS & ROADMAP ==================== -->
+    <!-- ==================== STATUS ==================== -->
     <section id="roadmap" class="roadmap-section">
       <div class="container">
-        <p class="label-sm section-label">Progress &amp; Roadmap</p>
-        <h2 style="text-align: center">Current state and<br />what's coming next.</h2>
-
-        <!-- Engine Completion -->
+        <p class="label-sm section-label">Status</p>
+        <h2 style="text-align: center">Evidence, not percentages.</h2>
         <div class="roadmap-sub">
-          <h3 style="margin-bottom: 0.6rem">Engine Completion</h3>
-          <div class="progress-block">
-            <div class="progress-row">
-              <span class="progress-label">Chromium</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 65%"></div>
-              </div>
-              <span class="progress-pct">65%</span>
-              <span class="progress-loc">2,500+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label">JS/TS Layer</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 65%"></div>
-              </div>
-              <span class="progress-pct">65%</span>
-              <span class="progress-loc">425+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label">Reporting</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 60%"></div>
-              </div>
-              <span class="progress-pct">60%</span>
-              <span class="progress-loc">1,000+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label">Trace System</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 50%"></div>
-              </div>
-              <span class="progress-pct">50%</span>
-              <span class="progress-loc">600+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label">Test Runner</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 35%"></div>
-              </div>
-              <span class="progress-pct">35%</span>
-              <span class="progress-loc">1,200+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label">Video Recording</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 30%"></div>
-              </div>
-              <span class="progress-pct">30%</span>
-              <span class="progress-loc">550+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label">Firefox</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 25%"></div>
-              </div>
-              <span class="progress-pct">25%</span>
-              <span class="progress-loc">650+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label">WebKit</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 20%"></div>
-              </div>
-              <span class="progress-pct">20%</span>
-              <span class="progress-loc">650+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label">Plugin System</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 10%"></div>
-              </div>
-              <span class="progress-pct">10%</span>
-              <span class="progress-loc">130+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label">Migration</span>
-              <div class="progress-bar">
-                <div class="progress-bar-fill" style="width: 5%"></div>
-              </div>
-              <span class="progress-pct">5%</span>
-              <span class="progress-loc">180+</span>
-            </div>
-            <div class="progress-row">
-              <span class="progress-label" style="font-weight: 500; color: var(--accent)"
-                >Overall</span
-              >
-              <div class="progress-bar">
-                <div
-                  class="progress-bar-fill"
-                  style="width: 35%; background: var(--accent-warm)"
-                ></div>
-              </div>
-              <span class="progress-pct" style="color: var(--accent-warm)">~35%</span>
-              <span class="progress-loc">~8,500</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Hard Blockers -->
-        <div class="roadmap-sub">
-          <div class="blockers">
-            <div class="blockers-title">Hard Blockers — v1.0 Critical</div>
-            <div class="blocker-item">
-              <span
-                ><code>test()</code> / <code>describe()</code> / lifecycle hooks are empty stubs —
-                cannot define or run tests</span
-              >
-            </div>
-            <div class="blocker-item">
-              <span
-                >7 built-in reporters exist but are not wired to <code>TestExecutor</code> — no
-                output from test runs</span
-              >
-            </div>
-            <div class="blocker-item">
-              <span>No CLI binary or config file parser — cannot integrate in CI pipelines</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Roadmap -->
-        <div class="roadmap-sub">
-          <h3 style="margin-bottom: 0.6rem">Implementation Roadmap</h3>
-          <div class="roadmap-phases">
-            <div class="roadmap-phase roadmap-phase--now">
-              <div class="phase-header">
-                <span class="phase-name">Phase 0 · Quick Wins</span>
-                <span class="phase-tag phase-tag--now">NOW</span>
-                <span class="phase-tag">1-2 wks</span>
-              </div>
-              <div class="phase-goal">Wire existing but unwired subsystems end-to-end.</div>
-              <div class="phase-detail">
-                Wire reporters to executor, CDP screencast → video recording, trace per test,
-                implement Keyboard.press(), enable assertion engine tests
-              </div>
-            </div>
-
-            <div class="roadmap-phase">
-              <div class="phase-header">
-                <span class="phase-name">Phase 1 · Test Runner Core</span>
-                <span class="phase-tag">3-4 wks</span>
-              </div>
-              <div class="phase-goal">
-                Users can define and run tests end-to-end with reporting.
-              </div>
-              <div class="phase-detail">
-                Implement test()/describe()/hooks, wire all 7 reporters to executor, add skip/only
-                modifiers, sharding, config file parser
-              </div>
-            </div>
-
-            <div class="roadmap-phase">
-              <div class="phase-header">
-                <span class="phase-name">Phase 2 · Auto-Waiting &amp; Actionability</span>
-                <span class="phase-tag">3-4 wks</span>
-              </div>
-              <div class="phase-goal">Reliable interactions without explicit waits.</div>
-              <div class="phase-detail">
-                Visibility/enabled/stability checks before actions, stale element retry,
-                configurable action timeout, force option, proper Locator struct
-              </div>
-            </div>
-
-            <div class="roadmap-phase">
-              <div class="phase-header">
-                <span class="phase-name">Phase 3 · Locator Engine Completion</span>
-                <span class="phase-tag">2-3 wks</span>
-              </div>
-              <div class="phase-goal">
-                Parity with Playwright locator API for all query patterns.
-              </div>
-              <div class="phase-detail">
-                XPath/text= selectors, .and()/.or() combinators, locator.all(), strict mode, soft
-                assertions, expect.poll()/toPass()
-              </div>
-            </div>
-
-            <div class="roadmap-phase">
-              <div class="phase-header">
-                <span class="phase-name">Phase 4 · Error Hierarchy &amp; Events</span>
-                <span class="phase-tag">1-2 wks</span>
-              </div>
-              <div class="phase-goal">
-                Production-quality error types and complete event system.
-              </div>
-              <div class="phase-detail">
-                Typed errors (TimeoutError, LocatorError etc.), wire missing events (requestfailed,
-                download, frame), removeListener(), waitForEvent()
-              </div>
-            </div>
-
-            <div class="roadmap-phase">
-              <div class="phase-header">
-                <span class="phase-name">Phase 5 · Firefox &amp; WebKit Completeness</span>
-                <span class="phase-tag">4-6 wks</span>
-              </div>
-              <div class="phase-goal">All 3 engines have comparable feature sets.</div>
-              <div class="phase-detail">
-                Implement ~75 Firefox stubs and ~80 WebKit stubs, shared WebDriver utility layer,
-                evaluate BiDi support
-              </div>
-            </div>
-
-            <div class="roadmap-phase">
-              <div class="phase-header">
-                <span class="phase-name">Phase 6 · CLI, CI/CD &amp; Configuration</span>
-                <span class="phase-tag">2-3 wks</span>
-              </div>
-              <div class="phase-goal">Production CI/CD integration.</div>
-              <div class="phase-detail">
-                CLI binary with all flags, config file (tsheet.config.ts/json), Docker image,
-                CI-specific optimizations
-              </div>
-            </div>
-
-            <div class="roadmap-phase">
-              <div class="phase-header">
-                <span class="phase-name">Phase 7 · Advanced Features</span>
-                <span class="phase-tag">6-8 wks</span>
-              </div>
-              <div class="phase-goal">Parity on advanced use cases.</div>
-              <div class="phase-detail">
-                Frame/worker support, WebSocket interception, accessibility snapshots, device
-                profiles, HAR import/export, raw CDPSession
-              </div>
-            </div>
-
-            <div class="roadmap-phase">
-              <div class="phase-header">
-                <span class="phase-name">Phase 8 · Enterprise Readiness</span>
-                <span class="phase-tag">4-6 wks</span>
-              </div>
-              <div class="phase-goal">Production-scale testing infrastructure.</div>
-              <div class="phase-detail">
-                Watch mode, UI mode / time-travel debugger, codegen, flaky detection, plugin
-                auto-discovery, cloud dashboard
-              </div>
-            </div>
-          </div>
-
-          <div class="roadmap-estimate">
-            <strong>Est. to v1.0 (Phases 0-2, 6):</strong> 10-14 weeks for a small team<br />
-            <strong>Est. to Playwright parity (all phases):</strong> 6-9 months for a small team
-          </div>
-
-          <div class="roadmap-attribution">
-            Data sourced from
-            <a href="https://github.com/achmadk/turbosheet/blob/main/PROGRESS.md">PROGRESS.md</a>
-            &mdash; last generated 2026-06-18
-          </div>
+          <p>
+            <a href="https://github.com/achmadk/turbosheet/blob/main/STATUS.md">STATUS.md</a> is
+            generated from the meta-test corpus. It reports corpus coverage only, not product
+            completeness.
+          </p>
+          <p>
+            <a href="https://github.com/achmadk/turbosheet/blob/main/CLAIMS.md">CLAIMS.md</a> maps
+            each public claim to a test, command, or checked-in file. Product maturity and
+            performance advantages are not claimed.
+          </p>
         </div>
       </div>
     </section>

@@ -40,3 +40,26 @@ None. The existing `readme` and `roadmap-section` specs fail `openspec validate`
 - **Packaging:** `package.json` loses the unbacked performance description; the npm tarball includes the generated injected-script payload; `LICENSE` is added.
 - **OpenSpec:** three active changes are withdrawn; `AUDIT.md` and `DECISIONS.md` become the evidence and decision record for Phase 0.
 - **Out of scope for this change:** new browser features (frames, network interception, visual regression, video, coverage, mobile, AI/MCP), the full eight-crate workspace, and the complete Playwright-compatible fixture surface. Those land in later phases on top of this spine.
+
+## Exit Verification
+
+Recorded 2026-12-11 against the built CLI (`./target/debug/tsheet`).
+
+| Command                                                                                                                                               | Result                                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `./target/debug/tsheet test meta/fixtures/outcomes/failed-throw.tsheet.ts --reporter <r>` for list, line, dot, json, junit, html, github              | exit 1 for all seven; each reporter contains the failing test (`throws`, `"outcome": "failed"`, `<failure`, or `::error`) |
+| `./target/debug/tsheet test meta/fixtures/outcomes/failed-throw.tsheet.ts --reporter json`                                                            | exit 1, `"outcome": "failed"`                                                                                             |
+| `grep -R "buildRunPlanScript\|fn\.toString()\|isolated-vm" src packages/test crates/turbosheet-core crates/turbosheet-cli crates/turbosheet-napi/src` | no matches; the old string-evaluation path is unreachable                                                                 |
+| `cargo test -p turbosheet-cli --test meta_corpus`                                                                                                     | passes: inventory, manifest comparison, false-green rejection, comparator diff, all seven reporters, bounded local corpus |
+| `node scripts/check-claims.mjs`                                                                                                                       | `CLAIMS_OK (18 claims)`                                                                                                   |
+| `node scripts/generate-status.mjs --check`                                                                                                            | `STATUS_OK`                                                                                                               |
+| `CARGO_TARGET_DIR=/tmp/turbosheet-clean-target cargo build --offline`                                                                                 | exit 0                                                                                                                    |
+| `CARGO_TARGET_DIR=/tmp/turbosheet-clean-target cargo test --offline`                                                                                  | exit 0; CLI 10, meta corpus 7 (+1 ignored browser), core unit 46 (+1 ignored), core contract 15, reporter contract 5      |
+| `vp check`                                                                                                                                            | exit 0; 0 errors, 23 pre-existing warnings                                                                                |
+| `vp test run`                                                                                                                                         | 163 passed, 7 skipped                                                                                                     |
+| `cargo test -p turbosheet-napi --lib`                                                                                                                 | exit 0; 93 passed, 1 ignored                                                                                              |
+| `cargo build -p turbosheet-napi --all-features --locked`                                                                                              | exit 0                                                                                                                    |
+| `cargo clippy -p turbosheet-napi --all-targets --all-features -- -D warnings`                                                                         | exit 0                                                                                                                    |
+
+The claim-to-evidence mapping is in [CLAIMS.md](../../../CLAIMS.md); generated corpus
+coverage is in [STATUS.md](../../../STATUS.md).

@@ -3,6 +3,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer, type Server, type Socket } from "node:net";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { SocketFrameChannel } from "../src/channel.ts";
 import type { ExecutionPlan, Frame, HookKind, PlannedHook } from "../src/protocol.ts";
@@ -126,7 +127,7 @@ describe("worker control channel", () => {
 
   it("reports a collection failure and stays usable", async () => {
     const worker = await startWorker();
-    const directory = await mkdtemp("/tmp/opencode/turbosheet-worker-");
+    const directory = await mkdtemp(join(tmpdir(), "turbosheet-worker-"));
     try {
       const broken = join(directory, "component.tsx");
       await writeFile(

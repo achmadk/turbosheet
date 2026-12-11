@@ -37,9 +37,7 @@ export function createBrowser(): Promise<BrowserLike> {
 }
 
 async function defaultBrowserFactory(): Promise<BrowserLike> {
-  // The root native package is resolved from the installed workspace at
-  // runtime; it is not a dependency of this worker package.
-  // @ts-expect-error -- self-reference to the root native package
+  // The root native package is resolved from the installed workspace.
   const module = (await import("turbosheet")) as unknown as {
     launch?: (options: { headless: boolean }) => Promise<BrowserLike>;
     default?: { launch?: (options: { headless: boolean }) => Promise<BrowserLike> };

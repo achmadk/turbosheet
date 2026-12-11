@@ -61,38 +61,38 @@
 
 ## 6. Meta-test corpus
 
-- [ ] 6.1 Add at least 60 fixture files and an expected-outcome manifest covering every outcome, hook rule, modifier, and required failure mode; verify an inventory test fails when a required case is deleted
-- [ ] 6.2 Implement the harness that invokes the built `tsheet` binary and compares actual results to expected outcomes; verify a mismatch fails with a fixture/expected/actual diff
-- [ ] 6.3 Add a deliberate false-green fixture and verify the harness fails when a must-fail test is reported as passed
-- [ ] 6.4 Run the corpus through all seven reporters and assert machine-readable and human-readable content; verify the reporter matrix test passes for each reporter
-- [ ] 6.5 Make the corpus deterministic with `data:` URLs and a local test server; verify it passes with public network access disabled and each timeout fixture stays bounded
-- [ ] 6.6 Wire the corpus into CI as a required job; verify `actionlint` and a forced fixture mismatch both fail the job
-- [ ] 6.7 Resolve the page-fixture open question by prototyping the existing Chromium engine and a minimal CDP wrapper against the first three meta-fixtures; verify the chosen fixture launches a real browser and closes it per test
+- [x] 6.1 Add at least 60 fixture files and an expected-outcome manifest covering every outcome, hook rule, modifier, and required failure mode; verify an inventory test fails when a required case is deleted
+- [x] 6.2 Implement the harness that invokes the built `tsheet` binary and compares actual results to expected outcomes; verify a mismatch fails with a fixture/expected/actual diff
+- [x] 6.3 Add a deliberate false-green fixture and verify the harness fails when a must-fail test is reported as passed
+- [x] 6.4 Run the corpus through all seven reporters and assert machine-readable and human-readable content; verify the reporter matrix test passes for each reporter
+- [x] 6.5 Make the corpus deterministic with `data:` URLs and a local test server; verify it passes with public network access disabled and each timeout fixture stays bounded
+- [x] 6.6 Wire the corpus into CI as a required job; verify `actionlint` and a forced fixture mismatch both fail the job
+- [x] 6.7 Resolve the page-fixture open question by prototyping the existing Chromium engine and a minimal CDP wrapper against the first three meta-fixtures; verify the chosen fixture launches a real browser and closes it per test
 
 ## 7. Safety and engine honesty
 
-- [ ] 7.1 Remove the default `--no-sandbox` injection and add a documented explicit opt-in; verify a launch-argument test sees no `--no-sandbox` by default and the opt-in path works
-- [ ] 7.2 Replace panics across the N-API boundary with typed JavaScript errors; verify a forced error path returns an exception and the process stays alive
-- [ ] 7.3 Replace the fixed five-second dialog sleep with an event-driven policy that dismisses by default and accepts via configuration; verify a dialog fixture completes without the sleep and both policies are covered
-- [ ] 7.4 Replace fixed actionability polling as the primary wait with event-driven DOM, animation-frame, navigation, or network signals; verify an actionability fixture resolves on the event and does not depend on a fixed interval
-- [ ] 7.5 Audit `unimplemented!()`, `todo!()`, and silent `Ok(())` trait defaults in compiled modules; verify each is implemented, returns a typed unsupported error, or is deleted, and record the disposition in `docs/removed-features.md`
-- [ ] 7.6 Remove or quarantine any remaining module that does not compile under a claimed feature set; verify `cargo build --all-features` and the feature-matrix CI job both pass
+- [x] 7.1 Remove the default `--no-sandbox` injection and add a documented explicit opt-in; verify a launch-argument test sees no `--no-sandbox` by default and the opt-in path works
+- [x] 7.2 Replace panics across the N-API boundary with typed JavaScript errors; verify a forced error path returns an exception and the process stays alive
+- [x] 7.3 Replace the fixed five-second dialog sleep with an event-driven policy that dismisses by default and accepts via configuration; verify a dialog fixture completes without the sleep and both policies are covered
+- [x] 7.4 Replace fixed actionability polling as the primary wait with event-driven DOM, animation-frame, navigation, or network signals; verify an actionability fixture resolves on the event and does not depend on a fixed interval
+- [x] 7.5 Audit `unimplemented!()`, `todo!()`, and silent `Ok(())` trait defaults in compiled modules; verify each is implemented, returns a typed unsupported error, or is deleted, and record the disposition in `docs/removed-features.md`
+- [x] 7.6 Remove or quarantine any remaining module that does not compile under a claimed feature set; verify `cargo build --all-features` and the feature-matrix CI job both pass
 
 ## 8. Claims ledger
 
-- [ ] 8.1 Create `CLAIMS.md` mapping every capability, maturity, compatibility, and performance claim to a test ID or published measurement; verify every row has evidence and a last-verified field
-- [ ] 8.2 Create the `STATUS.md` generator that derives the feature matrix and completion percentages from corpus and conformance results; verify a test regenerates it and detects manual drift
-- [ ] 8.3 Rewrite README.md, PROGRESS.md, and the landing page to link claim IDs instead of restating unbacked numbers; verify the claims check passes and no unlinked performance claim remains
-- [ ] 8.4 Remove the unmeasured "3x faster / 50% less memory" package description; verify `package.json` contains no speed or memory claim
-- [ ] 8.5 Add the CI claims check for claims without evidence and known contradictions such as "mature" versus an incomplete generated status; verify injected contradictions fail the check
+- [x] 8.1 Create `CLAIMS.md` mapping every capability, maturity, compatibility, and performance claim to a test ID or published measurement; verify every row has evidence and a last-verified field
+- [x] 8.2 Create the `STATUS.md` generator that derives the feature matrix and completion percentages from corpus and conformance results; verify a test regenerates it and detects manual drift
+- [x] 8.3 Rewrite README.md, PROGRESS.md, and the landing page to link claim IDs instead of restating unbacked numbers; verify the claims check passes and no unlinked performance claim remains
+- [x] 8.4 Remove the unmeasured "3x faster / 50% less memory" package description; verify `package.json` contains no speed or memory claim
+- [x] 8.5 Add the CI claims check for claims without evidence and known contradictions such as "mature" versus an incomplete generated status; verify injected contradictions fail the check
 
 ## 9. Integration and exit verification
 
-- [ ] 9.1 Follow the documented clean-checkout install and pre-build steps, then run `cargo build --offline`, `cargo test`, `vp check`, and `vp test`; verify every command succeeds without undocumented steps
+- [x] 9.1 Follow the documented clean-checkout install and pre-build steps, then run `cargo build --offline`, `cargo test`, `vp check`, and `vp test`; verify every command succeeds without undocumented steps
 - [ ] 9.2 Run the full CI matrix on Linux, macOS, and Windows for x64 and arm64; verify every job passes and the logs show the pinned toolchains
-- [ ] 9.3 Run one deliberately failing fixture through all seven reporters and the real CLI; verify every reporter shows the failure and every invocation exits non-zero
-- [ ] 9.4 Run the audit's false-green reproduction against the new runner; verify a throwing test is reported failed and the old string-evaluation path is unreachable
-- [ ] 9.5 Record the exit-verification commands and outputs in the change summary and link them from `AUDIT.md`; verify every Phase 0 success claim points to a passing command
+- [x] 9.3 Run one deliberately failing fixture through all seven reporters and the real CLI; verify every reporter shows the failure and every invocation exits non-zero
+- [x] 9.4 Run the audit's false-green reproduction against the new runner; verify a throwing test is reported failed and the old string-evaluation path is unreachable
+- [x] 9.5 Record the exit-verification commands and outputs in the change summary and link them from `AUDIT.md`; verify every Phase 0 success claim points to a passing command
 
 ## Workflow follow-up
 

@@ -70,6 +70,80 @@ jobs:
       - name: JavaScript checks
         run: pnpm exec vp check
 
+      - name: Check public claims
+        run: node scripts/check-claims.mjs
+
+      - name: Check generated status is current
+        run: node scripts/generate-status.mjs --check
+
+  features:
+    name: Feature matrix (${{ matrix.features }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - features: default
+            flags: ""
+          - features: none
+            flags: "--no-default-features"
+          - features: all
+            flags: "--all-features"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.28.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-12-06
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate injected JavaScript payloads
+        run: pnpm run build:js
+
+      - name: Build with ${{ matrix.features }} features
+        run: cargo build -p turbosheet-napi --locked ${{ matrix.flags }}
+
+  corpus:
+    name: Meta-test corpus
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.28.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-12-06
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate injected JavaScript payloads
+        run: pnpm run build:js
+
+      - name: Run the meta-test corpus
+        run: cargo test -p turbosheet-cli --test meta_corpus
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest

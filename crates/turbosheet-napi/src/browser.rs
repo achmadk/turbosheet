@@ -19,6 +19,7 @@ pub struct LaunchOptions {
     pub timeout: Option<u32>,
     pub firefox_user_prefs: Option<std::collections::HashMap<String, String>>,
     pub chromium_args: Option<Vec<String>>,
+    pub accept_dialogs: Option<bool>,
 }
 
 #[napi]
@@ -29,6 +30,7 @@ pub struct JsBrowser {
 #[napi]
 impl JsBrowser {
     pub(crate) async fn launch(options: LaunchOptions) -> Result<Self> {
+        crate::dialog::set_accept_dialogs(options.accept_dialogs.unwrap_or(false));
         let browser_type = options
             .browser
             .as_deref()

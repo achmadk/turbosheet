@@ -268,7 +268,6 @@
     const { resolve, reject } = done;
     let isDone = false;
     let checking = false;
-    let interval: any;
 
     const finish = (err?: Error) => {
       if (isDone) return;
@@ -278,7 +277,6 @@
       window.removeEventListener("resize", tryCheck, true);
       window.removeEventListener("transitionend", tryCheck, true);
       window.removeEventListener("animationend", tryCheck, true);
-      clearInterval(interval);
       if (err) reject(err);
       else resolve("ok");
     };
@@ -310,9 +308,19 @@
     window.addEventListener("transitionend", tryCheck, true);
     window.addEventListener("animationend", tryCheck, true);
 
-    // Start polling before the initial check so a successful first check can
-    // clear the interval instead of leaving it running for the page lifetime.
-    interval = setInterval(tryCheck, 500);
+    // A short frame chain covers initial layout settling (fonts, styles)
+    // without a fixed interval running for the page lifetime.
+    let frames = 0;
+    const nextFrame = () => {
+      if (isDone || frames >= 10) return;
+      frames += 1;
+      requestAnimationFrame(() => {
+        void tryCheck();
+        nextFrame();
+      });
+    };
+    nextFrame();
+    void document.fonts?.ready.then(tryCheck);
 
     await tryCheck(); // Initial check
 
