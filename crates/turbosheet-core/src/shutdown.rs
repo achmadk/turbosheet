@@ -69,7 +69,7 @@ pub fn install_shutdown_handlers() -> Result<(), SignalError> {
 
     #[cfg(windows)]
     {
-        use windows_sys::Win32::System::Console::{SetConsoleCtrlHandler, TRUE};
+        use windows_sys::Win32::System::Console::SetConsoleCtrlHandler;
 
         unsafe extern "system" fn handler(_ctrl_type: u32) -> i32 {
             if shutdown_level() >= 1 {
@@ -79,7 +79,8 @@ pub fn install_shutdown_handlers() -> Result<(), SignalError> {
             1
         }
 
-        let installed = unsafe { SetConsoleCtrlHandler(Some(handler), TRUE) };
+        // `TRUE` from the Windows headers is the BOOL value 1.
+        let installed = unsafe { SetConsoleCtrlHandler(Some(handler), 1) };
         if installed == 0 {
             Err(SignalError::Windows)
         } else {

@@ -122,11 +122,16 @@ fn run_interrupt(fixture: &Fixture) -> Output {
     use std::io::Read;
 
     let root = repo_root();
-    let mut child = cli_command(&root, "json", &[fixture.file.clone()], &fixture.args)
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("spawn tsheet for interrupt");
+    let mut child = cli_command(
+        &root,
+        "json",
+        std::slice::from_ref(&fixture.file),
+        &fixture.args,
+    )
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped())
+    .spawn()
+    .expect("spawn tsheet for interrupt");
 
     thread::sleep(Duration::from_millis(1500));
     let killed = Command::new("kill")
@@ -288,7 +293,7 @@ fn every_fixture_matches_the_expected_manifest() {
             }
         }
 
-        let output = run("json", &[fixture.file.clone()], &fixture.args);
+        let output = run("json", std::slice::from_ref(&fixture.file), &fixture.args);
         let report = match decode(&output) {
             Ok(report) => report,
             Err(error) => {
@@ -416,7 +421,7 @@ fn a_false_green_fixture_is_caught() {
         interrupt: false,
         exit_code: 1,
     };
-    let output = run("json", &[fixture.file.clone()], &[]);
+    let output = run("json", std::slice::from_ref(&fixture.file), &[]);
     let report = decode(&output).expect("decode false-green run");
     let error = compare(&fixture, status_code(output.status), &report)
         .expect_err("a false green must be rejected");
