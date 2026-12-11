@@ -1,6 +1,6 @@
 # Roadmap
 
-The active plan is [`openspec/changes/phase-0-honest-spine`](../openspec/changes/phase-0-honest-spine/). It replaces the previous Phase 0/1 scope and is the only plan backed by executable acceptance tests.
+Phase 0 is closed and archived at [`openspec/changes/archive/2026-12-11-phase-0-honest-spine`](../openspec/changes/archive/2026-12-11-phase-0-honest-spine/). The long-term direction is in [`MISSION.md`](../MISSION.md). The next work is runner and engine boundary extraction; Firefox/WebKit and video are frozen until those boundaries exist.
 
 ## Current phases
 

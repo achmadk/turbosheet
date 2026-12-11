@@ -192,7 +192,7 @@ Phase 0 is complete only when all of the following are demonstrated by a command
 8. Every claim in README, PROGRESS, and `package.json` links to a test or a published measurement.
 9. `openspec list` no longer shows the three withdrawn changes, and `openspec validate --all` passes for every remaining spec (after the pre-existing `readme` and `roadmap-section` specs are repaired or retired).
 
-The executable plan for this gate is `openspec/changes/phase-0-honest-spine/`.
+Phase 0 was closed and archived at `openspec/changes/archive/2026-12-11-phase-0-honest-spine/`; CI is green at `dde2069`. This audit remains a historical snapshot of `c8ca71e`, not a description of the current tree.
 
 Exit-verification commands and outputs are recorded in
-[the change summary](openspec/changes/phase-0-honest-spine/proposal.md#exit-verification).
+[the archived change summary](openspec/changes/archive/2026-12-11-phase-0-honest-spine/proposal.md#exit-verification).

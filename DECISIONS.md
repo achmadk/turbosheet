@@ -1,28 +1,29 @@
-# Decisions — Phase 0 Reset
+# Decisions
 
-- **Date:** 2026-12-08
-- **Commit:** `c8ca71e` (`dev`)
+- **Phase 0 closed:** 2026-12-11
+- **Closure commit:** `dde2069` (`dev`)
 - **Audit:** [`AUDIT.md`](./AUDIT.md)
-- **Executable plan:** [`openspec/changes/phase-0-honest-spine/`](./openspec/changes/phase-0-honest-spine/)
+- **Archived plan:** [`openspec/changes/archive/2026-12-11-phase-0-honest-spine/`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/)
+- **Mission:** [`MISSION.md`](./MISSION.md)
 
-This file records decisions made during the audit review. It is the decision record for why Phase 0 was redefined and why the stale changes were withdrawn rather than archived.
+This file records decisions made during the audit review and the closure of Phase 0. D1-D10 are historical context: they explain why Phase 0 was redefined and why stale changes were withdrawn. The decisions after them govern current work.
 
 ## Approval record
 
 All decisions below were approved by the maintainer on 2026-12-08 after reviewing `AUDIT.md`: first the audit findings and Option B scope, then execution of group 1. The "Approving context" column names that approval for each decision; the artifacts linked in the right-hand column are the ones the decision governs.
 
-| Decision | Approving context                                                       | Affected artifacts                                                                                                                         |
-| -------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| D1       | Maintainer approved Option B on 2026-12-08 after the audit review       | [`proposal.md`](./openspec/changes/phase-0-honest-spine/proposal.md), [`design.md`](./openspec/changes/phase-0-honest-spine/design.md)     |
-| D2       | Approved with the Phase 0 scope on 2026-12-08                           | [`test-outcomes/spec.md`](./openspec/changes/phase-0-honest-spine/specs/test-outcomes/spec.md)                                             |
-| D3       | Approved with the Phase 0 scope on 2026-12-08                           | [`real-module-execution/spec.md`](./openspec/changes/phase-0-honest-spine/specs/real-module-execution/spec.md)                             |
-| D4       | Approved with the Phase 0 scope on 2026-12-08                           | [`runner-protocol/spec.md`](./openspec/changes/phase-0-honest-spine/specs/runner-protocol/spec.md)                                         |
-| D5       | Approved with the Phase 0 scope on 2026-12-08                           | [`design.md`](./openspec/changes/phase-0-honest-spine/design.md), [`proposal.md`](./openspec/changes/phase-0-honest-spine/proposal.md)     |
-| D6       | Approved with the Phase 0 scope on 2026-12-08                           | [`build-integrity/spec.md`](./openspec/changes/phase-0-honest-spine/specs/build-integrity/spec.md)                                         |
-| D7       | Maintainer approved withdrawal of the three stale changes on 2026-12-08 | [`openspec/withdrawn/`](./openspec/withdrawn/), [`docs/roadmap.md`](./docs/roadmap.md)                                                     |
-| D8       | Approved with the Phase 0 scope on 2026-12-08                           | [`claims-ledger/spec.md`](./openspec/changes/phase-0-honest-spine/specs/claims-ledger/spec.md)                                             |
-| D9       | Approved with the Phase 0 scope on 2026-12-08                           | [`build-integrity/spec.md`](./openspec/changes/phase-0-honest-spine/specs/build-integrity/spec.md), [`docs/roadmap.md`](./docs/roadmap.md) |
-| D10      | Approved with the Phase 0 scope on 2026-12-08                           | [`AUDIT.md`](./AUDIT.md) §7, [`tasks.md`](./openspec/changes/phase-0-honest-spine/tasks.md)                                                |
+| Decision | Approving context                                                       | Affected artifacts                                                                                                                                                           |
+| -------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1       | Maintainer approved Option B on 2026-12-08 after the audit review       | [`proposal.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/proposal.md), [`design.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/design.md) |
+| D2       | Approved with the Phase 0 scope on 2026-12-08                           | [`test-outcomes/spec.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/specs/test-outcomes/spec.md)                                                            |
+| D3       | Approved with the Phase 0 scope on 2026-12-08                           | [`real-module-execution/spec.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/specs/real-module-execution/spec.md)                                            |
+| D4       | Approved with the Phase 0 scope on 2026-12-08                           | [`runner-protocol/spec.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/specs/runner-protocol/spec.md)                                                        |
+| D5       | Approved with the Phase 0 scope on 2026-12-08                           | [`design.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/design.md), [`proposal.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/proposal.md) |
+| D6       | Approved with the Phase 0 scope on 2026-12-08                           | [`build-integrity/spec.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/specs/build-integrity/spec.md)                                                        |
+| D7       | Maintainer approved withdrawal of the three stale changes on 2026-12-08 | [`openspec/withdrawn/`](./openspec/withdrawn/), [`docs/roadmap.md`](./docs/roadmap.md)                                                                                       |
+| D8       | Approved with the Phase 0 scope on 2026-12-08                           | [`claims-ledger/spec.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/specs/claims-ledger/spec.md)                                                            |
+| D9       | Approved with the Phase 0 scope on 2026-12-08                           | [`build-integrity/spec.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/specs/build-integrity/spec.md), [`docs/roadmap.md`](./docs/roadmap.md)                |
+| D10      | Approved with the Phase 0 scope on 2026-12-08                           | [`AUDIT.md`](./AUDIT.md) §7, [`tasks.md`](./openspec/changes/archive/2026-12-11-phase-0-honest-spine/tasks.md)                                                               |
 
 ## D1. Phase 0 is the "honest spine" (Option B)
 
@@ -111,6 +112,12 @@ Their content remains in git history. Useful roadmap material is preserved in `d
 **Decision:** Phase 0 is complete only when the real CLI demonstrates the behaviors in `AUDIT.md` §7: a throwing test fails in every reporter with a non-zero exit; syntax errors, top-level throws, and zero tests fail; skips are reported; hook order is exact; a worker crash is attributed; the offline build and `cargo test` pass; the 60-fixture corpus passes; every claim links to evidence; and the OpenSpec tree validates.
 
 **Why:** The previous Phase 0 and Phase 1 were marked complete without running the runner. Counts are not evidence.
+
+## D11. Phase 0 is closed; partial features are frozen (2026-12-11)
+
+**Decision:** Phase 0 is closed at `dde2069` with green CI. Firefox/WebKit completeness (`phase-4-firefox-webkit-completeness`) and video recording (`phase-3-video-recording`) are frozen under `openspec/frozen/` until the runner and engine boundaries are extracted. Work now follows `MISSION.md`: stabilize the Phase 0 exit, then extract the runner/protocol and engine boundaries before adding browser features.
+
+**Why:** Both features build on boundaries that are still inside `turbosheet-core` and `turbosheet-napi`. Completing them first would deepen coupling that Phase 0 deliberately deferred. Freezing is a directory convention, not a completion claim: the tasks and specs are preserved, and neither feature ships until it has a passing conformance suite.
 
 ## Open decisions deferred to implementation
 
