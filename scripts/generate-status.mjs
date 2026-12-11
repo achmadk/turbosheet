@@ -77,8 +77,8 @@ ${outcomeRows}
 `;
 
 if (process.argv.includes("--check")) {
-  const current = readFileSync("STATUS.md", "utf8");
-  if (current !== status) {
+  const current = readFileSync("STATUS.md", "utf8").replace(/\r\n/g, "\n");
+  if (current !== status.replace(/\r\n/g, "\n")) {
     console.error("STATUS.md is stale. Run: node scripts/generate-status.mjs");
     process.exit(1);
   }
