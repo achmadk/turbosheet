@@ -239,6 +239,8 @@ function failedResult(plan: ExecutionPlan, message: string, logs: LogEntry[]): T
     retries: 0,
     logs,
     artifacts: [],
+    steps: [],
+    annotations: [],
   };
 }
 

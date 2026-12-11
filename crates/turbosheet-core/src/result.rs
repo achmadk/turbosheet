@@ -57,6 +57,29 @@ pub struct Artifact {
     pub path: String,
 }
 
+/// One recorded step inside a test.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestStep {
+    pub title: String,
+    pub category: String,
+    pub duration_ms: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<TestError>,
+    #[serde(default)]
+    pub steps: Vec<TestStep>,
+}
+
+/// A free-form annotation attached to a test or added while it runs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestAnnotation {
+    #[serde(rename = "type")]
+    pub annotation_type: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+}
+
 /// The complete, typed result of one discovered test.
 ///
 /// The field set is deliberately larger than the old four-value status: a
@@ -81,6 +104,10 @@ pub struct TestResult {
     pub logs: Vec<LogEntry>,
     #[serde(default)]
     pub artifacts: Vec<Artifact>,
+    #[serde(default)]
+    pub steps: Vec<TestStep>,
+    #[serde(default)]
+    pub annotations: Vec<TestAnnotation>,
 }
 
 impl TestResult {
@@ -103,6 +130,8 @@ impl TestResult {
             retries: 0,
             logs: Vec::new(),
             artifacts: Vec::new(),
+            steps: Vec::new(),
+            annotations: Vec::new(),
         }
     }
 }
@@ -180,6 +209,48 @@ mod tests {
                 serde_json::from_str(&json).expect("deserialize attempt status");
             assert_eq!(decoded, status);
         }
+    }
+
+    #[test]
+    fn steps_and_annotations_round_trip() {
+        let mut result = TestResult::new(
+            "f.tsheet.ts",
+            "t",
+            vec!["suite".to_string()],
+            Outcome::Failed,
+        );
+        result.steps = vec![TestStep {
+            title: "outer".to_string(),
+            category: "test.step".to_string(),
+            duration_ms: 4,
+            error: None,
+            steps: vec![TestStep {
+                title: "inner".to_string(),
+                category: "test.step".to_string(),
+                duration_ms: 1,
+                error: Some(TestError {
+                    message: "boom".to_string(),
+                    stack: None,
+                }),
+                steps: Vec::new(),
+            }],
+        }];
+        result.annotations = vec![TestAnnotation {
+            annotation_type: "issue".to_string(),
+            description: Some("TS-1".to_string()),
+        }];
+
+        let json = serde_json::to_string(&result).expect("serialize result");
+        let decoded: TestResult = serde_json::from_str(&json).expect("deserialize result");
+        assert_eq!(decoded, result);
+    }
+
+    #[test]
+    fn a_result_without_steps_or_annotations_decodes() {
+        let json = r#"{"file":"f","testName":"t","suitePath":[],"outcome":"passed","durationMs":1,"attempts":[],"retries":0,"logs":[],"artifacts":[]}"#;
+        let decoded: TestResult = serde_json::from_str(json).expect("deserialize minimal result");
+        assert!(decoded.steps.is_empty());
+        assert!(decoded.annotations.is_empty());
     }
 
     #[test]

@@ -2,7 +2,7 @@
 
 use crate::reporter::Reporter;
 use crate::reporters::{display_name, format_duration, format_log, summary_line, Collected};
-use crate::result::{RunSummary, TestResult};
+use crate::result::{RunSummary, TestResult, TestStep};
 
 #[derive(Debug, Default)]
 pub struct HtmlReporter {
@@ -33,6 +33,8 @@ impl Reporter for HtmlReporter {
              table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid #ddd}\
              .passed{color:#176b2c}.failed,.timedOut,.interrupted{color:#a11}.skipped,.fixme,.expectedFailure{color:#666}.flaky{color:#8a5a00}\
              pre{background:#f6f6f6;padding:.75rem;overflow:auto;white-space:pre-wrap}\
+             .steps{margin:.5rem 0 0;padding-left:1.2rem}.step-duration{color:#666;font-size:.85em}\
+             .annotations{color:#555;font-style:italic}\
              .summary{color:#444}",
         );
         output.push_str("</style>\n</head>\n<body>\n");
@@ -59,7 +61,12 @@ impl Reporter for HtmlReporter {
             .collected
             .results
             .iter()
-            .filter(|result| result.error.is_some() || !result.logs.is_empty())
+            .filter(|result| {
+                result.error.is_some()
+                    || !result.logs.is_empty()
+                    || !result.steps.is_empty()
+                    || !result.annotations.is_empty()
+            })
             .collect();
         if !detailed.is_empty() {
             output.push_str("<section class=\"details\">\n<h2>Details</h2>\n");
@@ -75,6 +82,25 @@ impl Reporter for HtmlReporter {
                     html_escape(&result.file),
                     format_duration(result.duration_ms)
                 ));
+                if !result.annotations.is_empty() {
+                    let annotations: Vec<String> = result
+                        .annotations
+                        .iter()
+                        .map(|annotation| match &annotation.description {
+                            Some(description) if !description.is_empty() => {
+                                format!("{}: {}", annotation.annotation_type, description)
+                            }
+                            _ => annotation.annotation_type.clone(),
+                        })
+                        .collect();
+                    output.push_str(&format!(
+                        "<p class=\"annotations\">{}</p>\n",
+                        html_escape(&annotations.join(", "))
+                    ));
+                }
+                if !result.steps.is_empty() {
+                    render_steps(&mut output, &result.steps);
+                }
                 if let Some(error) = &result.error {
                     output.push_str(&format!(
                         "<pre class=\"error\">{}</pre>\n",
@@ -102,6 +128,28 @@ impl Reporter for HtmlReporter {
         output.push_str("</body>\n</html>\n");
         output
     }
+}
+
+fn render_steps(output: &mut String, steps: &[TestStep]) {
+    output.push_str("<ul class=\"steps\">\n");
+    for step in steps {
+        output.push_str(&format!(
+            "<li class=\"step\">{} <span class=\"step-duration\">{}</span>",
+            html_escape(&step.title),
+            format_duration(step.duration_ms)
+        ));
+        if let Some(error) = &step.error {
+            output.push_str(&format!(
+                "<pre class=\"error\">{}</pre>",
+                html_escape(&error.message)
+            ));
+        }
+        if !step.steps.is_empty() {
+            render_steps(output, &step.steps);
+        }
+        output.push_str("</li>\n");
+    }
+    output.push_str("</ul>\n");
 }
 
 pub fn html_escape(text: &str) -> String {

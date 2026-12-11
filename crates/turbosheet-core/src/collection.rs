@@ -120,6 +120,8 @@ fn failure_result(file: &Path, failure: &CollectionFailure) -> TestResult {
         retries: 0,
         logs: Vec::new(),
         artifacts: Vec::new(),
+        steps: Vec::new(),
+        annotations: Vec::new(),
     }
 }
 

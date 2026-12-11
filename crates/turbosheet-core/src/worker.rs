@@ -1041,6 +1041,8 @@ mod tests {
             project: None,
             modifier: TestModifier::Normal,
             timeout_ms: 1_000,
+            retry: 0,
+            worker_index: 0,
             before_all: Vec::<PlannedHook>::new(),
             before_each: Vec::new(),
             after_each: Vec::new(),

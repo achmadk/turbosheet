@@ -130,6 +130,10 @@ pub struct ExecutionPlan {
     pub project: Option<String>,
     pub modifier: TestModifier,
     pub timeout_ms: u64,
+    #[serde(default)]
+    pub retry: u32,
+    #[serde(default)]
+    pub worker_index: u32,
     pub before_all: Vec<PlannedHook>,
     pub before_each: Vec<PlannedHook>,
     pub after_each: Vec<PlannedHook>,
@@ -234,6 +238,8 @@ impl PlanBuilder {
                 project: self.project.clone(),
                 modifier: test.modifier,
                 timeout_ms,
+                retry: 0,
+                worker_index: 0,
                 before_all,
                 before_each,
                 after_each,

@@ -176,6 +176,8 @@ function planFor(name: string, options: { timeoutMs?: number } = {}): ExecutionP
     project: null,
     modifier: definition.modifier,
     timeoutMs: options.timeoutMs ?? 1_000,
+    retry: 0,
+    workerIndex: 0,
     beforeAll: orderedHooks(hooks, "beforeAll", definition.suitePath),
     beforeEach: orderedHooks(hooks, "beforeEach", definition.suitePath),
     afterEach: orderedHooks(hooks, "afterEach", definition.suitePath),

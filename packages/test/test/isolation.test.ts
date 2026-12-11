@@ -146,6 +146,8 @@ function planFor(name: string): ExecutionPlan {
     project: null,
     modifier: definition.modifier,
     timeoutMs: 1_000,
+    retry: 0,
+    workerIndex: 0,
     beforeAll: orderedHooks(hooks, "beforeAll", definition.suitePath),
     beforeEach: orderedHooks(hooks, "beforeEach", definition.suitePath),
     afterEach: orderedHooks(hooks, "afterEach", definition.suitePath),

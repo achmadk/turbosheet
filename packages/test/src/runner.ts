@@ -17,7 +17,8 @@ import type {
   TestError,
   TestResult,
 } from "./protocol.ts";
-import { findHook, findTest, type RegisteredTest } from "./registry.ts";
+import { findHook, findTest, runWithInfo, type RegisteredTest, type TestInfo } from "./registry.ts";
+import { collectSteps, resetStepStack } from "./step.ts";
 
 export type LogSink = (source: LogSource, message: string) => void;
 
@@ -26,6 +27,30 @@ export interface ExecuteOptions {
 }
 
 export async function executePlan(
+  plan: ExecutionPlan,
+  runtime: FixtureRuntime,
+  options: ExecuteOptions = {},
+): Promise<TestResult> {
+  resetStepStack();
+  const test = findTest(plan.testId);
+  const annotations = test ? [...test.annotations] : [];
+  const info: TestInfo = {
+    title: plan.testName,
+    titlePath: [...plan.suitePath, plan.testName],
+    retry: plan.retry,
+    workerIndex: plan.workerIndex,
+    annotations,
+  };
+
+  try {
+    const result = await runWithInfo(info, () => executePlanInner(plan, runtime, options));
+    return { ...result, steps: collectSteps(), annotations: [...annotations] };
+  } finally {
+    resetStepStack();
+  }
+}
+
+async function executePlanInner(
   plan: ExecutionPlan,
   runtime: FixtureRuntime,
   options: ExecuteOptions = {},
@@ -335,6 +360,8 @@ function resultFor(plan: ExecutionPlan, startedAt: number): TestResult {
     retries: 0,
     logs: [],
     artifacts: [],
+    steps: [],
+    annotations: [],
   };
 }
 

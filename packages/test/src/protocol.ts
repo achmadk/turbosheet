@@ -48,6 +48,19 @@ export interface Artifact {
   path: string;
 }
 
+export interface TestStep {
+  title: string;
+  category: string;
+  durationMs: number;
+  error?: TestError | null;
+  steps: TestStep[];
+}
+
+export interface TestAnnotation {
+  type: string;
+  description?: string | null;
+}
+
 export interface TestResult {
   file: string;
   testName: string;
@@ -60,6 +73,8 @@ export interface TestResult {
   retries: number;
   logs: LogEntry[];
   artifacts: Artifact[];
+  steps: TestStep[];
+  annotations: TestAnnotation[];
 }
 
 export interface TestDefinition {
@@ -95,6 +110,8 @@ export interface ExecutionPlan {
   project: string | null;
   modifier: TestModifier;
   timeoutMs: number;
+  retry: number;
+  workerIndex: number;
   beforeAll: PlannedHook[];
   beforeEach: PlannedHook[];
   afterEach: PlannedHook[];

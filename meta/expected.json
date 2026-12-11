@@ -643,6 +643,33 @@
       "exitCode": 1
     },
     {
+      "file": "meta/fixtures/features/expect-failure.tsheet.ts",
+      "covers": ["extra:expect-failure"],
+      "expected": [
+        {
+          "name": "fails a value assertion inside a step",
+          "outcome": "failed",
+          "errorContains": "Expected: 'expected receipt'"
+        }
+      ],
+      "exitCode": 1
+    },
+    {
+      "file": "meta/fixtures/features/expect-steps.tsheet.ts",
+      "covers": ["extra:expect-steps"],
+      "expected": [
+        {
+          "name": "passes value assertions inside a step",
+          "outcome": "passed"
+        },
+        {
+          "name": "reads the current test info",
+          "outcome": "passed"
+        }
+      ],
+      "exitCode": 0
+    },
+    {
       "file": "meta/fixtures/failures/zero-collected.tsheet.ts",
       "covers": ["failure:zeroCollected"],
       "expected": [

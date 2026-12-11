@@ -8,9 +8,12 @@ import type {
   HookKind,
   SuiteDefinition,
   SuiteType,
+  TestAnnotation as ProtocolAnnotation,
   TestDefinition,
   TestModifier,
 } from "./protocol.ts";
+
+export type TestAnnotation = ProtocolAnnotation;
 
 export type TestBody = (fixtures: Record<string, unknown>) => unknown | Promise<unknown>;
 export type HookBody = (fixtures: Record<string, unknown>) => unknown | Promise<unknown>;
@@ -29,10 +32,23 @@ export type FixtureDefinition = FixtureFunction | [FixtureFunction, FixtureOptio
 
 export type FixtureDefinitions = Record<string, FixtureDefinition>;
 
+export interface TestOptions {
+  annotation?: TestAnnotation | TestAnnotation[];
+}
+
+export interface TestInfo {
+  title: string;
+  titlePath: string[];
+  retry: number;
+  workerIndex: number;
+  annotations: TestAnnotation[];
+}
+
 export interface RegisteredTest {
   definition: TestDefinition;
   function: TestBody;
   fixtures: FixtureDefinitions;
+  annotations: TestAnnotation[];
 }
 
 export interface RegisteredHook {
@@ -90,6 +106,7 @@ export function registerTest(
   body: TestBody,
   modifier: TestModifier,
   fixtures: FixtureDefinitions,
+  annotations: TestAnnotation[] = [],
 ): string {
   state.nextTestId += 1;
   const id = `t${state.nextTestId}`;
@@ -103,8 +120,40 @@ export function registerTest(
     },
     function: body,
     fixtures,
+    annotations,
   });
   return id;
+}
+
+export function normalizeAnnotations(options?: TestOptions): TestAnnotation[] {
+  if (!options?.annotation) return [];
+  const list = Array.isArray(options.annotation) ? options.annotation : [options.annotation];
+  return list.map((annotation) => {
+    if (typeof annotation?.type !== "string" || annotation.type.length === 0) {
+      throw new TypeError("test annotation requires a non-empty type");
+    }
+    return { type: annotation.type, description: annotation.description ?? null };
+  });
+}
+
+let currentInfo: TestInfo | null = null;
+
+/** Throws when called outside a running test, so misuse is never silent. */
+export function testInfo(): TestInfo {
+  if (!currentInfo) {
+    throw new Error("test.info() can only be called while a test is running");
+  }
+  return currentInfo;
+}
+
+export async function runWithInfo<T>(info: TestInfo, body: () => Promise<T>): Promise<T> {
+  const previous = currentInfo;
+  currentInfo = info;
+  try {
+    return await body();
+  } finally {
+    currentInfo = previous;
+  }
 }
 
 export function beginSuite(

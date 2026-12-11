@@ -135,7 +135,8 @@ impl<'a> Scheduler<'a> {
                             break;
                         }
 
-                        let (results, stopped) = self.run_file(&files[index], &mut slot);
+                        let (results, stopped) =
+                            self.run_file(&files[index], &mut slot, worker_index);
                         *slots[index].lock().expect("result slot") = Some(results);
                         if stopped {
                             interrupted.store(true, Ordering::SeqCst);
@@ -178,6 +179,7 @@ impl<'a> Scheduler<'a> {
         &self,
         file: &DiscoveredFile,
         slot: &mut Option<WorkerSlot>,
+        worker_index: usize,
     ) -> (Vec<TestResult>, bool) {
         if shutdown_level() > 0 {
             return (Vec::new(), true);
@@ -229,7 +231,7 @@ impl<'a> Scheduler<'a> {
                 return (results, true);
             }
 
-            let result = self.execute_with_retries(slot, &path_text, plan);
+            let result = self.execute_with_retries(slot, &path_text, plan, worker_index);
             let was_interrupted = result.outcome == Outcome::Interrupted;
             results.push(result);
 
@@ -253,8 +255,11 @@ impl<'a> Scheduler<'a> {
         slot: &mut Option<WorkerSlot>,
         file: &str,
         plan: &ExecutionPlan,
+        worker_index: usize,
     ) -> TestResult {
-        let mut result = match self.execute_once(slot, file, plan) {
+        let mut attempt_plan = plan.clone();
+        attempt_plan.worker_index = worker_index as u32;
+        let mut result = match self.execute_once(slot, file, &attempt_plan) {
             Ok(result) => result,
             Err(error) => {
                 return synthesized_result(plan, Outcome::Failed, &error);
@@ -276,7 +281,8 @@ impl<'a> Scheduler<'a> {
             && shutdown_level() == 0
         {
             retries_used += 1;
-            match self.execute_once(slot, file, plan) {
+            attempt_plan.retry = retries_used;
+            match self.execute_once(slot, file, &attempt_plan) {
                 Ok(retry) => {
                     if retry.attempts.is_empty() {
                         attempts.push(attempt_from_result(&retry));

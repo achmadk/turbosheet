@@ -307,6 +307,8 @@ function planFor(
     project: null,
     modifier: definition.modifier,
     timeoutMs: options.timeoutMs ?? 5_000,
+    retry: 0,
+    workerIndex: 0,
     beforeAll: orderedHooks(loaded.hooks, "beforeAll", definition.suitePath),
     beforeEach: orderedHooks(loaded.hooks, "beforeEach", definition.suitePath),
     afterEach: orderedHooks(loaded.hooks, "afterEach", definition.suitePath),

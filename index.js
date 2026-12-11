@@ -338,6 +338,7 @@ async function mount(component, options = {}) {
 
 module.exports = {
   launch,
+  expect: nativeBinding.expect,
   devices,
   version,
   trace_start_recording: traceStartRecording,

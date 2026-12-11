@@ -4,7 +4,8 @@ use std::fs;
 use std::path::Path;
 use turbosheet_core::reporters::ReporterKind;
 use turbosheet_core::{
-    Attempt, AttemptStatus, LogEntry, LogSource, Outcome, RunSummary, TestError, TestResult,
+    Attempt, AttemptStatus, LogEntry, LogSource, Outcome, RunSummary, TestAnnotation, TestError,
+    TestResult, TestStep,
 };
 
 fn canonical_results() -> Vec<TestResult> {
@@ -213,6 +214,63 @@ fn captured_logs_appear_in_the_documented_reporters() {
         !render(ReporterKind::Github).contains("hello from pass"),
         "github annotations should stay compact and omit logs"
     );
+}
+
+#[test]
+fn steps_and_annotations_reach_json_and_html() {
+    let mut result = TestResult::new(
+        "/tmp/steps.tsheet.ts",
+        "records steps",
+        vec!["steps".to_string()],
+        Outcome::Failed,
+    );
+    result.annotations = vec![TestAnnotation {
+        annotation_type: "issue".to_string(),
+        description: Some("BUG-1".to_string()),
+    }];
+    result.steps = vec![TestStep {
+        title: "outer step".to_string(),
+        category: "test.step".to_string(),
+        duration_ms: 5,
+        error: None,
+        steps: vec![TestStep {
+            title: "inner step".to_string(),
+            category: "test.step".to_string(),
+            duration_ms: 2,
+            error: Some(TestError {
+                message: "step boom".to_string(),
+                stack: None,
+            }),
+            steps: Vec::new(),
+        }],
+    }];
+    let summary = RunSummary::from_results(std::slice::from_ref(&result));
+
+    let mut json_reporter = ReporterKind::Json.create();
+    json_reporter.on_test_result(&result);
+    json_reporter.on_complete(&summary);
+    let json: serde_json::Value =
+        serde_json::from_str(&json_reporter.render()).expect("valid JSON report");
+    assert_eq!(json["results"][0]["annotations"][0]["type"], "issue");
+    assert_eq!(json["results"][0]["annotations"][0]["description"], "BUG-1");
+    assert_eq!(json["results"][0]["steps"][0]["title"], "outer step");
+    assert_eq!(
+        json["results"][0]["steps"][0]["steps"][0]["title"],
+        "inner step"
+    );
+    assert_eq!(
+        json["results"][0]["steps"][0]["steps"][0]["error"]["message"],
+        "step boom"
+    );
+
+    let mut html_reporter = ReporterKind::Html.create();
+    html_reporter.on_test_result(&result);
+    html_reporter.on_complete(&summary);
+    let html = html_reporter.render();
+    assert!(html.contains("issue: BUG-1"), "html dropped the annotation");
+    assert!(html.contains("outer step"), "html dropped the outer step");
+    assert!(html.contains("inner step"), "html dropped the nested step");
+    assert!(html.contains("step boom"), "html dropped the step error");
 }
 
 #[test]

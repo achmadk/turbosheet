@@ -415,6 +415,19 @@ await expect(page).toHaveURL(/\/dashboard/);
 await expect(page.locator(".user-name")).toHaveText("admin");
 ```
 
+`expect` has two kinds of target:
+
+- **Engine targets** (`page`, locator) get web-first matchers such as
+  `toHaveText`. They poll the engine until the timeout, and `not` inverts the
+  result without stopping the polling.
+- **Any other value** gets value matchers: `toBe`, `toEqual`, `toContain`,
+  `toThrow`, `toMatch`, `toBeTruthy`, `toBeFalsy`. They run synchronously, fail
+  with `Expected:` and `Received:`, and never poll.
+
+`@turbosheet/test` also exports `test.step` and `test.info`, which are
+runner-only APIs. There is no `test.step.skip`, no `expect.configure`, no soft
+assertions, and no `toMatchAriaSnapshot` yet.
+
 ### Page Assertions
 
 | Assertion                          | Description             |

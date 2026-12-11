@@ -34,7 +34,8 @@ pub use plan::{
 pub use reporter::{RecordingReporter, Reporter};
 pub use reporters::{ReporterKind, ReporterKindError};
 pub use result::{
-    Artifact, Attempt, AttemptStatus, LogEntry, LogSource, RunSummary, TestError, TestResult,
+    Artifact, Attempt, AttemptStatus, LogEntry, LogSource, RunSummary, TestAnnotation, TestError,
+    TestResult, TestStep,
 };
 pub use scheduler::{RunReport, Scheduler, SchedulerConfig, Worker, WorkerFactory};
 pub use shutdown::{

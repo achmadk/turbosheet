@@ -43,6 +43,22 @@ pub struct ThrottleOptions {
 
 #[napi]
 impl JsPage {
+    /// Exposed so `expect(page)` can identify the engine target by field.
+    #[napi(getter)]
+    pub fn browser_id(&self) -> String {
+        self.browser_id.clone()
+    }
+
+    #[napi(getter)]
+    pub fn context_id(&self) -> String {
+        self.context_id.clone()
+    }
+
+    #[napi(getter)]
+    pub fn page_id(&self) -> String {
+        self.page_id.clone()
+    }
+
     #[napi]
     pub async fn route(
         &self,

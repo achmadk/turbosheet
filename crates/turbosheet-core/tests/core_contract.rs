@@ -56,6 +56,8 @@ fn result_with_outcome(outcome: Outcome) -> TestResult {
         retries: 0,
         logs: Vec::new(),
         artifacts: Vec::new(),
+        steps: Vec::new(),
+        annotations: Vec::new(),
     }
 }
 
@@ -142,6 +144,8 @@ fn test_results_round_trip_every_field() {
             kind: "screenshot".to_string(),
             path: "test-results/a.png".to_string(),
         }],
+        steps: Vec::new(),
+        annotations: Vec::new(),
     };
 
     let json = serde_json::to_string(&result).expect("serialize result");

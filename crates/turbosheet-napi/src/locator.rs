@@ -75,6 +75,17 @@ pub struct JsLocator {
 
 #[napi]
 impl JsLocator {
+    /// Exposed so `expect(locator)` can identify the engine target by field.
+    #[napi(getter)]
+    pub fn selector(&self) -> String {
+        self.selector.clone()
+    }
+
+    #[napi(getter)]
+    pub fn page_id(&self) -> String {
+        self.page_id.clone()
+    }
+
     async fn check_strict_mode(&self) -> Result<()> {
         let page = PAGES
             .get(&self.page_id)

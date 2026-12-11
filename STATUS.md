@@ -7,8 +7,8 @@ Corpus coverage: **63/63 required cases (100%)**.
 This number measures meta-test coverage, not product completeness. See
 [CLAIMS.md](./CLAIMS.md) for claim-to-evidence mapping.
 
-- Fixture files in the manifest: 65
-- Asserted test results: 84
+- Fixture files in the manifest: 67
+- Asserted test results: 87
 - Reporters exercised: list, line, dot, json, junit, html, github
 
 ## Coverage by area
@@ -27,10 +27,10 @@ This number measures meta-test coverage, not product completeness. See
 | Outcome | Asserted results |
 | ------- | ---------------- |
 | expectedFailure | 3 |
-| failed | 20 |
+| failed | 21 |
 | fixme | 3 |
 | flaky | 1 |
 | interrupted | 1 |
-| passed | 50 |
+| passed | 52 |
 | skipped | 5 |
 | timedOut | 1 |

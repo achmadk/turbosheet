@@ -99,6 +99,36 @@ export function launch(options?: LaunchOptions): Promise<Browser>;
  */
 export function version(): string;
 
+// ─── Assertions ───────────────────────────────────────────────────────
+
+/**
+ * Assertion settings shared by every engine matcher.
+ */
+export interface MatcherConfig {
+  /** Maximum time to poll, in milliseconds */
+  timeout?: number;
+  /** Delay between polls, in milliseconds */
+  pollingInterval?: number;
+  /** Custom failure message */
+  message?: string;
+}
+
+/**
+ * Engine-backed expectation. The method names are snake_case here; the
+ * `@turbosheet/test` wrapper exposes them in camelCase.
+ */
+export interface EngineExpect {
+  /** Invert the next matcher while keeping polling. */
+  readonly not: EngineExpect;
+  [matcher: string]: ((config?: MatcherConfig) => Promise<void>) | EngineExpect;
+}
+
+/**
+ * Create an engine-backed expectation from a locator or page.
+ * The target's native id properties are read synchronously.
+ */
+export function expect(target: unknown): EngineExpect;
+
 // ─── Video Recording Types ────────────────────────────────────────────
 
 /**

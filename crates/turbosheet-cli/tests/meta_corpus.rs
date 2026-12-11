@@ -530,6 +530,29 @@ fn browser_page_fixture_launches_and_closes() {
 }
 
 #[test]
+#[ignore = "requires a built native turbosheet package and a Chromium binary"]
+fn browser_expect_fixture_passes_and_fails_webs_first() {
+    let files = vec!["meta/fixtures/features/browser-expect.tsheet.ts".to_string()];
+    let output = run("json", &files, &[]);
+    let report = decode(&output).expect("decode browser expect fixture");
+    let outcomes: Vec<(&str, &str)> = report
+        .results
+        .iter()
+        .map(|result| (result.test_name.as_str(), result.outcome.as_str()))
+        .collect();
+    assert_eq!(
+        outcomes,
+        vec![
+            ("passes a web-first assertion on a real locator", "passed"),
+            ("fails a web-first assertion after the timeout", "failed"),
+        ],
+        "{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn status_document_is_generated_and_drift_is_rejected() {
     let root = repo_root();
     let status_path = root.join("STATUS.md");

@@ -52,6 +52,8 @@ const result: Frame = {
     retries: 0,
     logs: [{ source: "console", message: "hello" }],
     artifacts: [{ kind: "screenshot", path: "/tmp/shot.png" }],
+    steps: [],
+    annotations: [],
   },
 };
 
@@ -66,6 +68,8 @@ const run: Frame = {
       project: null,
       modifier: "slow",
       timeoutMs: 90_000,
+      retry: 0,
+      workerIndex: 0,
       beforeAll: [{ id: "h1", suitePath: ["outer"] }],
       beforeEach: [],
       afterEach: [],
