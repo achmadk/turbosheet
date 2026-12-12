@@ -57,7 +57,12 @@ export class SocketFrameChannel implements FrameTransport {
   close(): void {
     if (this.closed) return;
     this.closed = true;
+    // Half-closing is not enough: a peer that waits for the worker's exit
+    // (the Rust supervisor does) never sends its own FIN, so the socket would
+    // keep the event loop alive. Unref lets the process exit once the buffered
+    // frames are flushed and nothing else is pending.
     this.socket.end();
+    this.socket.unref();
   }
 
   destroy(): void {
