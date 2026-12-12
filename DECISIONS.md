@@ -151,6 +151,12 @@ Each suite is pinned to a commit at implementation time and may change exactly o
 
 **Why:** the three suites cover different Playwright surfaces — plain `defineConfig`/`devices`, a `configure()` wrapper over projects plus `webServer`, and a custom `test.extend`-style fixture factory. Splitting them this way makes the failure attributable: a broken config, project, fixture or assertion shows up in the suite that uses it. Suites with a database or backend container were rejected because their setup cost would hide runner defects behind environment noise. `excalidraw` was not selected because its Playwright status could not be verified.
 
+## D14. Supported Node lines are 22, 24 and 26 (2026-12-12)
+
+**Decision:** `package.json` declares `"engines": { "node": "^22 || ^24 || ^26" }`, and CI runs the worker on each line in the `node-matrix` job. Verified against nodejs.org/previous-releases on 2026-12-12: 18 ended 2025-04-30, 20 ended 2026-04-30, 22 is maintenance LTS until 2027-04-30, 24 is active LTS until 2028-04-30, 26 is active LTS until 2029-04-30.
+
+**Why:** `ci-truth-baseline` declared `>=26`, which described the line CI happened to test rather than the supported set. The worker spawns plain `node <entry>` and relies on native type stripping, so every declared line must actually run the module, registry, CLI and framed IPC. Dropping a line is a decision recorded here with its date and reason.
+
 ## Open decisions deferred to implementation
 
 These do not change the Phase 0 scope and are tracked in `tasks.md`:
