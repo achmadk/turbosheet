@@ -125,6 +125,26 @@ Their content remains in git history. Useful roadmap material is preserved in `d
 
 **Why:** Reporters only consume `TestResult` and produce text; they have no engine, scheduler, or Node dependency, so moving them again in the same change would add churn without adding test coverage. They move alongside the trace and screenshot formats when that work starts, and the re-exports are deleted then.
 
+## D15. The engine emits events through a trait sink (2026-12-12)
+
+**Decision:** `turbosheet-engine` defines an `EventSink` boundary. The engine calls it for page, context, dialog, download and network events instead of `crate::network::events::dispatch_event` and the `lazy_static` listener maps. `turbosheet-napi` implements the sink with `ThreadsafeFunction` dispatch, and per-context handles replace `GLOBAL_RECORDER` and `PAGE_OPENER`.
+
+**Why:** the engine cannot be cargo-tested, fuzzed or property-tested while it reaches back into the binding crate for process globals that hold JavaScript threadsafe functions. Moving those modules wholesale into the engine would carry the N-API types with them, which defeats the extraction. The trait keeps the engine pure Rust and leaves exactly one adapter to review.
+
+## D16. P1 exit is proven by three pinned Playwright suites (2026-12-12)
+
+**Decision:** The Phase 1 exit criterion ("three real open-source Playwright suites produce identical outcomes after only an import change") is measured on:
+
+| Suite                           | Path                                  | Inspected commit |
+| ------------------------------- | ------------------------------------- | ---------------- |
+| `microsoft/playwright-examples` | `tests/`, root `playwright.config.ts` | `4eb82ae`        |
+| `sveltejs/kit`                  | `packages/kit/test/apps/basics`       | `7fc7ee1`        |
+| `withastro/astro`               | `packages/astro/e2e`                  | `131575e`        |
+
+Each suite is pinned to a commit at implementation time and may change exactly one seam: its config file or its shared test-utils module. Test files stay byte-identical. Unported tests fail closed and are listed in `docs/playwright-compat.md` with a reason; they are never silently skipped.
+
+**Why:** the three suites cover different Playwright surfaces — plain `defineConfig`/`devices`, a `configure()` wrapper over projects plus `webServer`, and a custom `test.extend`-style fixture factory. Splitting them this way makes the failure attributable: a broken config, project, fixture or assertion shows up in the suite that uses it. Suites with a database or backend container were rejected because their setup cost would hide runner defects behind environment noise. `excalidraw` was not selected because its Playwright status could not be verified.
+
 ## Open decisions deferred to implementation
 
 These do not change the Phase 0 scope and are tracked in `tasks.md`:
