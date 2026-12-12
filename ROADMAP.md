@@ -45,7 +45,7 @@ Every item is one OpenSpec change with its acceptance tests in the proposal.
 | 2     | `ci-truth-baseline`            | gates | 1          | archived |
 | 3     | `close-stale-changes`          | gates | —          | archived |
 | 4     | `extract-runner-protocol`      | P1    | 2, 3       | archived |
-| 4a    | `rename-worker-protocol-crate` | gates | 4          | proposed |
+| 4a    | `rename-worker-protocol-crate` | gates | 4          | active   |
 | 4b    | `node-support-matrix`          | gates | 4          | proposed |
 | 5     | `config-and-projects`          | P1    | 4          | next     |
 | 5a    | `playwright-parity-suites`     | P1    | 5, 8       | proposed |

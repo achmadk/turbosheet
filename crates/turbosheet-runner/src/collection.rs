@@ -5,9 +5,9 @@
 //! these cases may disappear or be reported as passed.
 
 use std::path::{Path, PathBuf};
-use turbosheet_protocol::outcome::Outcome;
-use turbosheet_protocol::plan::CollectedFile;
-use turbosheet_protocol::result::{Attempt, AttemptStatus, TestError, TestResult};
+use turbosheet_ipc::outcome::Outcome;
+use turbosheet_ipc::plan::CollectedFile;
+use turbosheet_ipc::result::{Attempt, AttemptStatus, TestError, TestResult};
 
 /// Why collection did not produce runnable tests.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -159,11 +159,11 @@ mod tests {
         let collected = CollectedFile {
             file: PathBuf::from("/tmp/a.tsheet.ts"),
             project: None,
-            tests: vec![turbosheet_protocol::plan::TestDefinition {
+            tests: vec![turbosheet_ipc::plan::TestDefinition {
                 id: "t1".to_string(),
                 name: "t1".to_string(),
                 suite_path: Vec::new(),
-                modifier: turbosheet_protocol::plan::TestModifier::Normal,
+                modifier: turbosheet_ipc::plan::TestModifier::Normal,
                 timeout_ms: None,
             }],
             hooks: Vec::new(),

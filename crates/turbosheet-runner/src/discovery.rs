@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
-use turbosheet_protocol::plan::DiscoveredFile;
+use turbosheet_ipc::plan::DiscoveredFile;
 
 /// Patterns used when the CLI is given no path or glob.
 pub const DEFAULT_PATTERNS: [&str; 2] = ["**/*.tsheet.ts", "**/*.tsheet.spec.ts"];

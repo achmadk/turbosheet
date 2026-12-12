@@ -14,9 +14,9 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::thread;
-use turbosheet_protocol::outcome::Outcome;
-use turbosheet_protocol::plan::{DiscoveredFile, ExecutionPlan, PlanBuilder};
-use turbosheet_protocol::result::{Attempt, AttemptStatus, TestError, TestResult};
+use turbosheet_ipc::outcome::Outcome;
+use turbosheet_ipc::plan::{DiscoveredFile, ExecutionPlan, PlanBuilder};
+use turbosheet_ipc::result::{Attempt, AttemptStatus, TestError, TestResult};
 
 /// The worker operations the scheduler needs.
 ///
@@ -427,7 +427,7 @@ fn failure_result(
             file.to_string_lossy().to_string(),
             String::new(),
             Vec::new(),
-            turbosheet_protocol::outcome::Outcome::Failed,
+            turbosheet_ipc::outcome::Outcome::Failed,
         ),
     }
 }
@@ -458,7 +458,7 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Arc;
-    use turbosheet_protocol::plan::TestModifier;
+    use turbosheet_ipc::plan::TestModifier;
 
     #[derive(Default)]
     struct FakeState {
@@ -497,7 +497,7 @@ mod tests {
             };
             let tests = names
                 .into_iter()
-                .map(|name| turbosheet_protocol::plan::TestDefinition {
+                .map(|name| turbosheet_ipc::plan::TestDefinition {
                     id: name.clone(),
                     name,
                     suite_path: Vec::new(),

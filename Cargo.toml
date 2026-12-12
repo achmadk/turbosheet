@@ -1,14 +1,14 @@
 [workspace]
 resolver = "2"
 members = [
-  "crates/turbosheet-protocol",
+  "crates/turbosheet-ipc",
   "crates/turbosheet-runner",
   "crates/turbosheet-core",
   "crates/turbosheet-cli",
   "crates/turbosheet-napi",
 ]
 default-members = [
-  "crates/turbosheet-protocol",
+  "crates/turbosheet-ipc",
   "crates/turbosheet-runner",
   "crates/turbosheet-core",
   "crates/turbosheet-cli",

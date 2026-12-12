@@ -126,12 +126,12 @@ On SIGINT or SIGTERM, the orchestrator SHALL stop scheduling new tests, ask work
 
 ### Requirement: Runner and protocol build without a JavaScript runtime
 
-`turbosheet-protocol` and `turbosheet-runner` SHALL compile and test without
+`turbosheet-ipc` and `turbosheet-runner` SHALL compile and test without
 Node, N-API symbols, or a browser.
 
 #### Scenario: Core runner tests run on any CI target
 
-- **WHEN** `cargo test -p turbosheet-protocol -p turbosheet-runner` runs
+- **WHEN** `cargo test -p turbosheet-ipc -p turbosheet-runner` runs
 - **THEN** it passes on Linux, macOS, and Windows without Node installed
 
 ### Requirement: Extraction preserves behaviour

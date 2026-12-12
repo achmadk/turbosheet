@@ -18,12 +18,10 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use thiserror::Error;
-use turbosheet_protocol::outcome::Outcome;
-use turbosheet_protocol::plan::{ExecutionPlan, HookDefinition, SuiteDefinition, TestDefinition};
-use turbosheet_protocol::protocol::{read_frame, write_frame, CodecError, Frame, PROTOCOL_VERSION};
-use turbosheet_protocol::result::{
-    Attempt, AttemptStatus, LogEntry, LogSource, TestError, TestResult,
-};
+use turbosheet_ipc::outcome::Outcome;
+use turbosheet_ipc::plan::{ExecutionPlan, HookDefinition, SuiteDefinition, TestDefinition};
+use turbosheet_ipc::protocol::{read_frame, write_frame, CodecError, Frame, PROTOCOL_VERSION};
+use turbosheet_ipc::result::{Attempt, AttemptStatus, LogEntry, LogSource, TestError, TestResult};
 
 const CONTROL_HOST_ENV: &str = "TURBOSHEET_CONTROL_HOST";
 const CONTROL_PORT_ENV: &str = "TURBOSHEET_CONTROL_PORT";
@@ -873,7 +871,7 @@ fn generate_run_id() -> String {
 mod tests {
     use super::*;
     use std::env;
-    use turbosheet_protocol::plan::{PlannedHook, TestModifier};
+    use turbosheet_ipc::plan::{PlannedHook, TestModifier};
 
     const MOCK_ENV: &str = "TURBOSHEET_MOCK_MODE";
 

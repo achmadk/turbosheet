@@ -125,6 +125,12 @@ Their content remains in git history. Useful roadmap material is preserved in `d
 
 **Why:** Reporters only consume `TestResult` and produce text; they have no engine, scheduler, or Node dependency, so moving them again in the same change would add churn without adding test coverage. They move alongside the trace and screenshot formats when that work starts, and the re-exports are deleted then.
 
+## D13. The worker transport is `turbosheet-ipc` (2026-12-12)
+
+**Decision:** The orchestrator–worker wire protocol crate is `turbosheet-ipc` (`crates/turbosheet-ipc`, crate path `turbosheet_ipc`). The name `turbosheet-protocol` is reserved for the typed browser protocol clients — CDP, WebDriver BiDi and WebDriver classic — described in `MISSION.md`.
+
+**Why:** `extract-runner-protocol` gave the transport crate a name the mission had already assigned to the browser protocol layer. Two unrelated things called "the protocol crate" make every import and review comment ambiguous. The crate had no external consumers, so the rename cost one day of its life instead of a breaking change later.
+
 ## D15. The engine emits events through a trait sink (2026-12-12)
 
 **Decision:** `turbosheet-engine` defines an `EventSink` boundary. The engine calls it for page, context, dialog, download and network events instead of `crate::network::events::dispatch_event` and the `lazy_static` listener maps. `turbosheet-napi` implements the sink with `ThreadsafeFunction` dispatch, and per-context handles replace `GLOBAL_RECORDER` and `PAGE_OPENER`.

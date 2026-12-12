@@ -3,9 +3,9 @@
 //! This is the single place where retries become `flaky`, `test.fail` becomes
 //! `expectedFailure`, and an unexpected pass becomes a hard `failed` result.
 
-use turbosheet_protocol::outcome::Outcome;
-use turbosheet_protocol::plan::TestModifier;
-use turbosheet_protocol::result::{Attempt, AttemptStatus, TestError, TestResult};
+use turbosheet_ipc::outcome::Outcome;
+use turbosheet_ipc::plan::TestModifier;
+use turbosheet_ipc::result::{Attempt, AttemptStatus, TestError, TestResult};
 
 /// Classify the outcome of a test from its modifier and recorded attempts.
 pub fn classify(modifier: TestModifier, attempts: &[Attempt]) -> Outcome {

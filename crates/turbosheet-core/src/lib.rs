@@ -1,6 +1,6 @@
 //! Reporting core for TurboSheet.
 //!
-//! The wire protocol and runner live in `turbosheet-protocol` and
+//! The wire protocol and runner live in `turbosheet-ipc` and
 //! `turbosheet-runner`. This crate keeps the reporters and re-exports both so
 //! existing call sites keep compiling while they migrate.
 
@@ -9,16 +9,16 @@ pub mod reporters;
 
 /// Protocol types, re-exported for callers that have not migrated yet.
 pub mod outcome {
-    pub use turbosheet_protocol::outcome::*;
+    pub use turbosheet_ipc::outcome::*;
 }
 pub mod plan {
-    pub use turbosheet_protocol::plan::*;
+    pub use turbosheet_ipc::plan::*;
 }
 pub mod protocol {
-    pub use turbosheet_protocol::protocol::*;
+    pub use turbosheet_ipc::protocol::*;
 }
 pub mod result {
-    pub use turbosheet_protocol::result::*;
+    pub use turbosheet_ipc::result::*;
 }
 
 /// Runner types, re-exported for callers that have not migrated yet.

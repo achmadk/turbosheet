@@ -1,9 +1,9 @@
 [package]
-name = "turbosheet-protocol"
+name = "turbosheet-ipc"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "TurboSheet wire protocol, plan, and result types"
+description = "TurboSheet worker wire protocol, plan, and result types"
 
 [dependencies]
 ciborium = "0.2"

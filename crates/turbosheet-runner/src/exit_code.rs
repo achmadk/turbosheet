@@ -1,7 +1,7 @@
 //! The exit-code contract as a pure function.
 
-use turbosheet_protocol::outcome::Outcome;
-use turbosheet_protocol::result::TestResult;
+use turbosheet_ipc::outcome::Outcome;
+use turbosheet_ipc::result::TestResult;
 
 /// Process exit code for a successful run.
 pub const EXIT_SUCCESS: i32 = 0;
