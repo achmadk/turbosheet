@@ -39,19 +39,21 @@ Frozen work lives in `openspec/frozen/`. It is preserved, not progress.
 Every item is one OpenSpec change with its acceptance tests in the proposal.
 `next` means not started.
 
-| Order | Change                       | Phase | Depends on | Status   |
-| ----- | ---------------------------- | ----- | ---------- | -------- |
-| 1     | `playwright-test-api-slice`  | P1    | —          | archived |
-| 2     | `ci-truth-baseline`          | gates | 1          | active   |
-| 3     | `close-stale-changes`        | gates | —          | active   |
-| 4     | `extract-runner-protocol`    | P1    | 2, 3       | active   |
-| 5     | `config-and-projects`        | P1    | 4          | next     |
-| 6     | `extract-engine-boundary`    | P2    | 4          | next     |
-| 7     | `conformance-harness`        | P2    | 6          | next     |
-| 8     | `sharding-and-merge`         | P1    | 4, 5       | next     |
-| 9     | `mutation-and-fuzz-baseline` | gates | 4          | next     |
-| 10    | `benchmark-harness`          | gates | 4          | next     |
-| 11    | `component-frame-locator`    | P2    | 6          | deferred |
+| Order | Change                         | Phase | Depends on | Status   |
+| ----- | ------------------------------ | ----- | ---------- | -------- |
+| 1     | `playwright-test-api-slice`    | P1    | —          | archived |
+| 2     | `ci-truth-baseline`            | gates | 1          | archived |
+| 3     | `close-stale-changes`          | gates | —          | archived |
+| 4     | `extract-runner-protocol`      | P1    | 2, 3       | archived |
+| 4a    | `rename-worker-protocol-crate` | gates | 4          | proposed |
+| 4b    | `node-support-matrix`          | gates | 4          | proposed |
+| 5     | `config-and-projects`          | P1    | 4          | next     |
+| 6     | `extract-engine-boundary`      | P2    | 4          | next     |
+| 7     | `conformance-harness`          | P2    | 6          | next     |
+| 8     | `sharding-and-merge`           | P1    | 4, 5       | next     |
+| 9     | `mutation-and-fuzz-baseline`   | gates | 4          | next     |
+| 10    | `benchmark-harness`            | gates | 4          | next     |
+| 11    | `component-frame-locator`      | P2    | 6          | deferred |
 
 ## Rules
 
