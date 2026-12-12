@@ -174,3 +174,54 @@ Firefox/WebKit completeness and video recording SHALL live under
 - **WHEN** `openspec list --json` runs
 - **THEN** neither frozen change appears
 - **AND** `openspec/frozen/README.md` explains why each is frozen
+
+### Requirement: The active change list contains only work in flight
+
+`openspec list` SHALL NOT show a change that is archived, frozen, or complete.
+A change that claims completion SHALL have zero unchecked tasks and passing
+acceptance evidence.
+
+#### Scenario: A complete change is archived
+
+- **WHEN** a change's tasks are all checked and its acceptance tests pass
+- **THEN** it moves to `openspec/changes/archive/YYYY-MM-DD-<name>` and leaves the active list
+
+### Requirement: Frozen work records its prerequisite
+
+A change that cannot proceed SHALL live under `openspec/frozen/` and SHALL name
+the prerequisite that reopens it.
+
+#### Scenario: A frozen change is inspected
+
+- **WHEN** a reader opens `openspec/frozen/README.md`
+- **THEN** every frozen change and its reopening prerequisite are listed
+
+### Requirement: Engine behaviour is tested on every pull request
+
+CI SHALL run the browser fixtures through the real CLI and SHALL fail when a
+recorded outcome changes.
+
+#### Scenario: An engine regression turns CI red
+
+- **WHEN** a change breaks a browser fixture outcome
+- **THEN** the browser job fails and names the fixture and the expected outcome
+
+### Requirement: Warning and lint policy is enforced or recorded
+
+The repository SHALL either fail on a lint warning or record the accepted
+warnings in the claims ledger with a date and reason. `unwrap_used` and
+`expect_used` SHALL be denied in `turbosheet-core` and `turbosheet-cli`.
+
+#### Scenario: A new unwrap fails the build
+
+- **WHEN** a non-test `unwrap()` is added to `turbosheet-core`
+- **THEN** clippy fails the check job
+
+### Requirement: Supported Node versions are declared
+
+`package.json` SHALL declare the Node LTS lines the worker and corpus run on.
+
+#### Scenario: An unsupported Node version is visible
+
+- **WHEN** a contributor reads `package.json`
+- **THEN** `engines.node` states the supported lines

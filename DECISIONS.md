@@ -119,6 +119,12 @@ Their content remains in git history. Useful roadmap material is preserved in `d
 
 **Why:** Both features build on boundaries that are still inside `turbosheet-core` and `turbosheet-napi`. Completing them first would deepen coupling that Phase 0 deliberately deferred. Freezing is a directory convention, not a completion claim: the tasks and specs are preserved, and neither feature ships until it has a passing conformance suite.
 
+## D12. Reporters stay in `turbosheet-core` for now (2026-12-12)
+
+**Decision:** `extract-runner-protocol` moves the wire protocol, result and plan types into `turbosheet-protocol`, and discovery/scheduling/supervision into `turbosheet-runner`. Reporters remain in `turbosheet-core`, which re-exports the other two crates so CLI, N-API, and tests keep compiling.
+
+**Why:** Reporters only consume `TestResult` and produce text; they have no engine, scheduler, or Node dependency, so moving them again in the same change would add churn without adding test coverage. They move alongside the trace and screenshot formats when that work starts, and the re-exports are deleted then.
+
 ## Open decisions deferred to implementation
 
 These do not change the Phase 0 scope and are tracked in `tasks.md`:

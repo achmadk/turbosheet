@@ -8,15 +8,15 @@
 use crate::classify::finalize_result;
 use crate::collection::{fail_closed_results, CollectionFailureKind, CollectionOutcome};
 use crate::config::TimeoutConfig;
-use crate::outcome::Outcome;
-use crate::plan::{DiscoveredFile, ExecutionPlan, PlanBuilder};
-use crate::result::{Attempt, AttemptStatus, TestError, TestResult};
 use crate::shutdown::shutdown_level;
 use crate::worker::LoadedDefinitions;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::thread;
+use turbosheet_protocol::outcome::Outcome;
+use turbosheet_protocol::plan::{DiscoveredFile, ExecutionPlan, PlanBuilder};
+use turbosheet_protocol::result::{Attempt, AttemptStatus, TestError, TestResult};
 
 /// The worker operations the scheduler needs.
 ///
@@ -137,7 +137,9 @@ impl<'a> Scheduler<'a> {
 
                         let (results, stopped) =
                             self.run_file(&files[index], &mut slot, worker_index);
-                        *slots[index].lock().expect("result slot") = Some(results);
+                        if let Ok(mut cell) = slots[index].lock() {
+                            *cell = Some(results);
+                        }
                         if stopped {
                             interrupted.store(true, Ordering::SeqCst);
                             break;
@@ -329,7 +331,9 @@ impl<'a> Scheduler<'a> {
         plan: &ExecutionPlan,
     ) -> Result<TestResult, String> {
         self.ensure_file(slot, file)?;
-        let entry = slot.as_mut().expect("worker slot");
+        let Some(entry) = slot.as_mut() else {
+            return Err("worker slot was not initialized".to_string());
+        };
         let mut results = entry
             .worker
             .run_interruptible(std::slice::from_ref(plan), self.config.shutdown_grace_ms);
@@ -351,7 +355,9 @@ impl<'a> Scheduler<'a> {
         file: &str,
     ) -> Result<LoadedDefinitions, String> {
         self.ensure_slot(slot)?;
-        let entry = slot.as_mut().expect("worker slot");
+        let Some(entry) = slot.as_mut() else {
+            return Err("worker slot was not initialized".to_string());
+        };
 
         if entry.loaded_file.as_deref() == Some(file) {
             if let Some(definitions) = &entry.definitions {
@@ -415,9 +421,15 @@ fn failure_result(
     message: impl Into<String>,
 ) -> TestResult {
     let outcomes = [CollectionOutcome::failed(file, kind, message)];
-    fail_closed_results(&outcomes)
-        .pop()
-        .expect("a collection failure produces one result")
+    match fail_closed_results(&outcomes).pop() {
+        Some(result) => result,
+        None => TestResult::new(
+            file.to_string_lossy().to_string(),
+            String::new(),
+            Vec::new(),
+            turbosheet_protocol::outcome::Outcome::Failed,
+        ),
+    }
 }
 
 fn failure_kind(message: &str) -> CollectionFailureKind {
@@ -438,14 +450,15 @@ fn failure_kind(message: &str) -> CollectionFailureKind {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
     use crate::exit_code::exit_code;
-    use crate::plan::TestModifier;
     use std::collections::VecDeque;
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Arc;
+    use turbosheet_protocol::plan::TestModifier;
 
     #[derive(Default)]
     struct FakeState {
@@ -484,7 +497,7 @@ mod tests {
             };
             let tests = names
                 .into_iter()
-                .map(|name| crate::plan::TestDefinition {
+                .map(|name| turbosheet_protocol::plan::TestDefinition {
                     id: name.clone(),
                     name,
                     suite_path: Vec::new(),

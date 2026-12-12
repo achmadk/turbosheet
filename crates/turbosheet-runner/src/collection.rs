@@ -4,10 +4,10 @@
 //! imports without registering any tests, becomes a `failed` result. None of
 //! these cases may disappear or be reported as passed.
 
-use crate::outcome::Outcome;
-use crate::plan::CollectedFile;
-use crate::result::{Attempt, AttemptStatus, TestError, TestResult};
 use std::path::{Path, PathBuf};
+use turbosheet_protocol::outcome::Outcome;
+use turbosheet_protocol::plan::CollectedFile;
+use turbosheet_protocol::result::{Attempt, AttemptStatus, TestError, TestResult};
 
 /// Why collection did not produce runnable tests.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -126,6 +126,7 @@ fn failure_result(file: &Path, failure: &CollectionFailure) -> TestResult {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
     use crate::exit_code::exit_code;
@@ -158,11 +159,11 @@ mod tests {
         let collected = CollectedFile {
             file: PathBuf::from("/tmp/a.tsheet.ts"),
             project: None,
-            tests: vec![crate::plan::TestDefinition {
+            tests: vec![turbosheet_protocol::plan::TestDefinition {
                 id: "t1".to_string(),
                 name: "t1".to_string(),
                 suite_path: Vec::new(),
-                modifier: crate::plan::TestModifier::Normal,
+                modifier: turbosheet_protocol::plan::TestModifier::Normal,
                 timeout_ms: None,
             }],
             hooks: Vec::new(),

@@ -62,7 +62,7 @@ describe("engine assertions", () => {
       return root as never;
     });
 
-    const locator = { selector: "#card", page_id: "p1" };
+    const locator = { selector: "#card", pageId: "p1" };
     await expect(locator).toHaveText("Receipt");
     await expect(locator).not.toBeVisible();
 

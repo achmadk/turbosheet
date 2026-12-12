@@ -5,7 +5,6 @@
 ## What Changes
 
 - Add `.locator(selector)` to `ComponentLocator` returning a napi-bound Rust `JsLocator` instance
-- Add `.frameLocator(selector)` to `ComponentLocator`
 - Add `.getByRole()`, `.getByText()`, `.getByLabel()`, `.getByPlaceholder()`, `.getByAltText()`, `.getByTitle()`, `.getByTestId()` to `ComponentLocator`
 - Route all existing `ComponentLocator` action methods (`click`, `fill`, `evaluate`, etc.) through the Rust `JsLocator` for unified actionability checks
 - Expose `JsLocator`/`FrameLocator` from the napi module so JS `page.locator()` already uses the same path
@@ -25,4 +24,6 @@ _(None — no existing specs change behavior)_
 
 **JS API** — `ComponentLocator` grows locator sub-API; all existing methods rerouted through Rust `JsLocator`
 **Rust napi layer** — `JsLocator` already fully implemented; may need minor `napi` tweaks for JS interop
-**napi exports** — New exports for `componentLocator`, `frameLocator` and their action/query methods may supersede some existing `component*` napi bindings
+**napi exports** — New exports for `componentLocator` and its action/query methods may supersede some existing `component*` napi bindings
+
+**Deferred** — `.frameLocator()` on `ComponentLocator` needs `JsFrameLocator` wired into component iframes and is tracked as `component-frame-locator` in `ROADMAP.md`; the requirement was removed rather than shipped as a stub.

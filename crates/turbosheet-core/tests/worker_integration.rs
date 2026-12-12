@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 //! Cross-language contract: the Rust supervisor launches the real TypeScript
 //! worker, loads an ES module, runs a plan, and receives framed results.
 //!

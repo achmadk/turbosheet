@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 //! Runs the checked-in meta corpus through the real CLI and compares the
 //! machine-readable result with `meta/expected.json`.
 //!

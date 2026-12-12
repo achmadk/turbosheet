@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 use std::process::{Child, Command, Output};
 use std::thread;
 use std::time::{Duration, Instant};

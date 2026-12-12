@@ -51,6 +51,7 @@ Every item is one OpenSpec change with its acceptance tests in the proposal.
 | 8     | `sharding-and-merge`         | P1    | 4, 5       | next     |
 | 9     | `mutation-and-fuzz-baseline` | gates | 4          | next     |
 | 10    | `benchmark-harness`          | gates | 4          | next     |
+| 11    | `component-frame-locator`    | P2    | 6          | deferred |
 
 ## Rules
 

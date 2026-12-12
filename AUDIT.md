@@ -196,3 +196,22 @@ Phase 0 was closed and archived at `openspec/changes/archive/2026-12-11-phase-0-
 
 Exit-verification commands and outputs are recorded in
 [the archived change summary](openspec/changes/archive/2026-12-11-phase-0-honest-spine/proposal.md#exit-verification).
+
+---
+
+## Residual findings at `29e5d2f` (2026-12-12)
+
+Phase 0 fixed the false greens, the lossy reader, and the build story, but three
+classes of the original audit are still true in the current tree. These are the
+inputs to `extract-engine-boundary`, not regressions.
+
+| Finding                                            | Evidence                                           | Reproduce                                                                       |
+| -------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Engine code still polls with fixed sleeps          | 23 sites                                           | `rg -n "thread::sleep\|tokio::time::sleep" crates/turbosheet-napi/src \| wc -l` |
+| Production `unwrap()` remains in the binding crate | 97 sites                                           | `rg -n "\.unwrap\(\)" crates/turbosheet-napi/src \| wc -l`                      |
+| Component mount disables the browser sandbox       | `crates/turbosheet-napi/src/component/mount.rs:77` | `rg -n -- "--no-sandbox" crates/turbosheet-napi/src`                            |
+
+The 97 unwraps are why `unwrap_used` stays off in `turbosheet-napi` while
+`turbosheet-core` and `turbosheet-cli` deny it. The sleeps and the sandbox flag
+move with the engine when the boundary is extracted; fixing them in place would
+deepen the coupling this audit measures.

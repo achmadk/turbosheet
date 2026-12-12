@@ -218,8 +218,6 @@ async function runHooks(
     }
   }
 
-  runtime;
-  onLog;
   return firstFailure;
 }
 
@@ -317,7 +315,6 @@ function classifyBody(
   const outcome: Outcome =
     body.status === "passed" ? "passed" : body.status === "timedOut" ? "timedOut" : "failed";
 
-  test;
   return {
     ...base,
     outcome,

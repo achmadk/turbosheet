@@ -1,0 +1,24 @@
+[package]
+name = "turbosheet-runner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "TurboSheet discovery, planning, scheduling, and worker supervision"
+
+[dependencies]
+glob = "0.3"
+thiserror = "2"
+turbosheet-protocol = { path = "../turbosheet-protocol" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

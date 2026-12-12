@@ -2450,14 +2450,12 @@ dependencies = [
 name = "turbosheet-core"
 version = "0.1.0"
 dependencies = [
- "ciborium",
- "glob",
- "libc",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror",
- "windows-sys 0.61.2",
+ "turbosheet-protocol",
+ "turbosheet-runner",
 ]
 
 [[package]]
@@ -2496,6 +2494,28 @@ dependencies = [
  "uuid",
  "zip",
  "zstd",
+]
+
+[[package]]
+name = "turbosheet-protocol"
+version = "0.1.0"
+dependencies = [
+ "ciborium",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "turbosheet-runner"
+version = "0.1.0"
+dependencies = [
+ "glob",
+ "libc",
+ "tempfile",
+ "thiserror",
+ "turbosheet-protocol",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

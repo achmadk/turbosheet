@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 //! Contract tests for the pure-Rust runner core.
 //!
 //! These tests pin the behaviour that the worker runtime, CLI, and reporters

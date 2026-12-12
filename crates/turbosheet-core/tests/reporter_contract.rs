@@ -1,3 +1,5 @@
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+
 //! Reporter contract: golden output, deliberate failures, and log attachment.
 
 use std::fs;

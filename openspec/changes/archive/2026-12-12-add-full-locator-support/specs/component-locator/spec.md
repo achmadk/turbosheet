@@ -14,15 +14,6 @@
 - **WHEN** `component.locator('div')` returns a new locator
 - **THEN** the new locator shares the same `pageId` and page context as the parent
 
-### Requirement: ComponentLocator.frameLocator scopes to iframe
-
-`ComponentLocator` SHALL provide a `.frameLocator(frameSelector: string)` method that returns a `ComponentLocator` scoped to a matching iframe, using `JsFrameLocator` semantics.
-
-#### Scenario: Frame locator targets iframe content
-
-- **WHEN** `component.frameLocator('iframe[name="my-frame"]')` is called
-- **THEN** the locator scopes all subsequent queries to the matching iframe
-
 ### Requirement: ComponentLocator get-by methods for semantic selection
 
 `ComponentLocator` SHALL provide `.getByRole()`, `.getByText()`, `.getByLabel()`, `.getByPlaceholder()`, `.getByAltText()`, `.getByTitle()`, and `.getByTestId()` methods that delegate to the corresponding Rust `JsLocator` get-by methods.

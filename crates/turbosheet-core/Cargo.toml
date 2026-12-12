@@ -3,20 +3,18 @@ name = "turbosheet-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Pure-Rust core for TurboSheet test discovery, planning, and results"
+description = "TurboSheet reporters, plus re-exports of the protocol and runner"
 
 [dependencies]
-ciborium = "0.2"
-glob = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-
-[target.'cfg(unix)'.dependencies]
-libc = "0.2"
-
-[target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+turbosheet-protocol = { path = "../turbosheet-protocol" }
+turbosheet-runner = { path = "../turbosheet-runner" }
 
 [dev-dependencies]
 tempfile = "3"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

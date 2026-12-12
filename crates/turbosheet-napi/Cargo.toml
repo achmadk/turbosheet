@@ -63,3 +63,7 @@ bidi = ["dep:tokio-tungstenite"]
 traces = ["dep:zstd", "dep:ciborium"]
 visual = ["dep:image"]
 video = []
+
+# unwrap_used and expect_used are denied in turbosheet-core and turbosheet-cli.
+# They stay off here until extract-engine-boundary moves the engine out of this
+# binding crate, where it can be tested and fuzzed without Node.

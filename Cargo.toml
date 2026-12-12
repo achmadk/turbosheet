@@ -1,7 +1,18 @@
 [workspace]
 resolver = "2"
-members = ["crates/turbosheet-core", "crates/turbosheet-cli", "crates/turbosheet-napi"]
-default-members = ["crates/turbosheet-core", "crates/turbosheet-cli"]
+members = [
+  "crates/turbosheet-protocol",
+  "crates/turbosheet-runner",
+  "crates/turbosheet-core",
+  "crates/turbosheet-cli",
+  "crates/turbosheet-napi",
+]
+default-members = [
+  "crates/turbosheet-protocol",
+  "crates/turbosheet-runner",
+  "crates/turbosheet-core",
+  "crates/turbosheet-cli",
+]
 
 [workspace.package]
 version = "0.1.0"

@@ -195,6 +195,7 @@ fn decode_payload(payload: &[u8]) -> Result<Frame, CodecError> {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
 

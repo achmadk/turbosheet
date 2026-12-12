@@ -39,30 +39,30 @@ export interface EngineExpectation {
   toHaveNoAccessibilityViolations(options?: MatcherOptions): Promise<void>;
 }
 
-/** Playwright matcher names mapped to the native engine's methods. */
-const WEB_FIRST: Record<string, string> = {
-  toBeVisible: "to_be_visible",
-  toBeHidden: "to_be_hidden",
-  toHaveText: "to_have_text",
-  toContainText: "to_contain_text",
-  toHaveAttribute: "to_have_attribute",
-  toBeEnabled: "to_be_enabled",
-  toBeDisabled: "to_be_disabled",
-  toHaveValue: "to_have_value",
-  toHaveURL: "to_have_url",
-  toHaveTitle: "to_have_title",
-  toHaveCount: "to_have_count",
-  toBeAttached: "to_be_attached",
-  toBeInViewport: "to_be_in_viewport",
-  toHaveClass: "to_have_class",
-  toHaveCSS: "to_have_css",
-  toBeFocused: "to_be_focused",
-  toBeChecked: "to_be_checked",
-  toBeEditable: "to_be_editable",
-  toBeEmpty: "to_be_empty",
-  toHaveScreenshot: "to_have_screenshot",
-  toHaveNoAccessibilityViolations: "to_have_no_accessibility_violations",
-};
+/** Playwright matcher names. napi exposes the native `to_*` methods in camelCase, so the names match directly. */
+const WEB_FIRST = [
+  "toBeVisible",
+  "toBeHidden",
+  "toHaveText",
+  "toContainText",
+  "toHaveAttribute",
+  "toBeEnabled",
+  "toBeDisabled",
+  "toHaveValue",
+  "toHaveURL",
+  "toHaveTitle",
+  "toHaveCount",
+  "toBeAttached",
+  "toBeInViewport",
+  "toHaveClass",
+  "toHaveCSS",
+  "toBeFocused",
+  "toBeChecked",
+  "toBeEditable",
+  "toBeEmpty",
+  "toHaveScreenshot",
+  "toHaveNoAccessibilityViolations",
+] as const;
 
 type NativeMatcher = (...args: unknown[]) => Promise<void>;
 type NativeExpectation = {
@@ -110,14 +110,14 @@ function hasStringKeys(value: Record<string, unknown>, keys: string[]): boolean 
   return keys.every((key) => typeof value[key] === "string");
 }
 
-/** Matches the native check: `selector` + `page_id`. */
+/** Matches the native check: `selector` + `pageId`. */
 export function isEngineLocator(value: unknown): boolean {
-  return isRecord(value) && hasStringKeys(value, ["selector", "page_id"]);
+  return isRecord(value) && hasStringKeys(value, ["selector", "pageId"]);
 }
 
-/** Matches the native check: `browser_id` + `context_id` + `page_id`. */
+/** Matches the native check: `browserId` + `contextId` + `pageId`. */
 export function isEnginePage(value: unknown): boolean {
-  return isRecord(value) && hasStringKeys(value, ["browser_id", "context_id", "page_id"]);
+  return isRecord(value) && hasStringKeys(value, ["browserId", "contextId", "pageId"]);
 }
 
 /**
@@ -135,13 +135,13 @@ function toEngineExpectation(native: NativeExpectation): EngineExpectation {
     },
   };
 
-  for (const [name, nativeName] of Object.entries(WEB_FIRST)) {
+  for (const name of WEB_FIRST) {
     api[name] = (...args: unknown[]) => {
-      const matcher = native[nativeName];
+      const matcher = native[name];
       if (typeof matcher !== "function") {
-        throw new Error(`the native engine does not implement ${nativeName}`);
+        throw new Error(`the native engine does not implement ${name}`);
       }
-      return matcher(...args);
+      return matcher.apply(native, args);
     };
   }
 

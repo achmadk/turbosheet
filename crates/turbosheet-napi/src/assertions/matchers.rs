@@ -1341,22 +1341,22 @@ pub fn expect(_env: Env, target: napi::Unknown<'_>) -> Result<JsExpect> {
     if target_type == napi::ValueType::Object {
         let obj: napi::JsObject = target.try_into()?;
 
-        if obj.has_named_property("selector")? && obj.has_named_property("page_id")? {
+        if obj.has_named_property("selector")? && obj.has_named_property("pageId")? {
             let selector: String = obj.get_named_property("selector")?;
-            let page_id: String = obj.get_named_property("page_id")?;
+            let page_id: String = obj.get_named_property("pageId")?;
             return Ok(JsExpect {
                 target: Some(ExpectTarget::Locator(JsLocator { selector, page_id })),
                 negated: false,
             });
         }
 
-        if obj.has_named_property("browser_id")?
-            && obj.has_named_property("context_id")?
-            && obj.has_named_property("page_id")?
+        if obj.has_named_property("browserId")?
+            && obj.has_named_property("contextId")?
+            && obj.has_named_property("pageId")?
         {
-            let browser_id: String = obj.get_named_property("browser_id")?;
-            let context_id: String = obj.get_named_property("context_id")?;
-            let page_id: String = obj.get_named_property("page_id")?;
+            let browser_id: String = obj.get_named_property("browserId")?;
+            let context_id: String = obj.get_named_property("contextId")?;
+            let page_id: String = obj.get_named_property("pageId")?;
             return Ok(JsExpect {
                 target: Some(ExpectTarget::Page(JsPage {
                     browser_id,

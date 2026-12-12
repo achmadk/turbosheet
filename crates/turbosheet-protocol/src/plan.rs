@@ -314,6 +314,7 @@ fn is_last_test_for_suite(tests: &[TestDefinition], index: usize, suite: &[Strin
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
 

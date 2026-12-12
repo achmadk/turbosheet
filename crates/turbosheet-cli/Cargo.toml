@@ -15,3 +15,7 @@ turbosheet-core = { path = "../turbosheet-core" }
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"

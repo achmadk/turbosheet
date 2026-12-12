@@ -20,6 +20,8 @@ export interface BrowserLike {
   [key: string]: unknown;
 }
 
+import { createRequire } from "node:module";
+
 export type BrowserFactory = () => Promise<BrowserLike>;
 
 let factory: BrowserFactory = defaultBrowserFactory;
@@ -36,15 +38,29 @@ export function createBrowser(): Promise<BrowserLike> {
   return factory();
 }
 
+interface NativeModule {
+  launch?: (options: { headless: boolean }) => Promise<BrowserLike>;
+  default?: { launch?: (options: { headless: boolean }) => Promise<BrowserLike> };
+}
+
 async function defaultBrowserFactory(): Promise<BrowserLike> {
   // The root native package is resolved from the installed workspace.
-  const module = (await import("turbosheet")) as unknown as {
-    launch?: (options: { headless: boolean }) => Promise<BrowserLike>;
-    default?: { launch?: (options: { headless: boolean }) => Promise<BrowserLike> };
-  };
+  const module = await loadNative();
+
   const launch = module.launch ?? module.default?.launch;
   if (typeof launch !== "function") {
     throw new Error("the turbosheet package does not export launch()");
   }
   return launch({ headless: true });
+}
+
+async function loadNative(): Promise<NativeModule> {
+  try {
+    return (await import("turbosheet")) as unknown as NativeModule;
+  } catch (error) {
+    // shortcut: resolve the repo root when turbosheet is not linked into node_modules; drop after publishing.
+    if ((error as { code?: string }).code !== "ERR_MODULE_NOT_FOUND") throw error;
+    const require = createRequire(import.meta.url);
+    return require("../../../index.js") as NativeModule;
+  }
 }

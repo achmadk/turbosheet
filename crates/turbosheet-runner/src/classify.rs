@@ -3,9 +3,9 @@
 //! This is the single place where retries become `flaky`, `test.fail` becomes
 //! `expectedFailure`, and an unexpected pass becomes a hard `failed` result.
 
-use crate::outcome::Outcome;
-use crate::plan::TestModifier;
-use crate::result::{Attempt, AttemptStatus, TestError, TestResult};
+use turbosheet_protocol::outcome::Outcome;
+use turbosheet_protocol::plan::TestModifier;
+use turbosheet_protocol::result::{Attempt, AttemptStatus, TestError, TestResult};
 
 /// Classify the outcome of a test from its modifier and recorded attempts.
 pub fn classify(modifier: TestModifier, attempts: &[Attempt]) -> Outcome {
@@ -89,6 +89,7 @@ pub fn finalize_result(mut result: TestResult, modifier: TestModifier) -> TestRe
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
 

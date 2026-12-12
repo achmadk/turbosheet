@@ -5,12 +5,12 @@
 //! explicit file is accepted regardless of its name; directories and default
 //! discovery use the TurboSheet test suffixes.
 
-use crate::plan::DiscoveredFile;
 use glob::{glob_with, MatchOptions, Pattern};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use thiserror::Error;
+use turbosheet_protocol::plan::DiscoveredFile;
 
 /// Patterns used when the CLI is given no path or glob.
 pub const DEFAULT_PATTERNS: [&str; 2] = ["**/*.tsheet.ts", "**/*.tsheet.spec.ts"];
@@ -214,6 +214,7 @@ fn is_ignored_directory(path: &Path) -> bool {
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
     use std::fs::{create_dir_all, write};

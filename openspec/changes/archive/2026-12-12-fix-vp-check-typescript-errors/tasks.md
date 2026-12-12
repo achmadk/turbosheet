@@ -35,4 +35,4 @@
 ## 6. Final verification
 
 - [x] 6.1 Run `vp check --fix` and confirm zero TypeScript errors (exit code 0)
-- [ ] 6.2 Run `vp test` to confirm no test regressions (pre-existing: vitest binary missing from @voidzero-dev/vite-plus-test)
+- [x] 6.2 Run `vp test` to confirm no test regressions — 17 passed / 1 skipped files, 180 passed / 7 skipped tests (2026-12-12)

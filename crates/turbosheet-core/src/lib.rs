@@ -1,23 +1,51 @@
-//! Pure-Rust core for TurboSheet.
+//! Reporting core for TurboSheet.
 //!
-//! This crate contains the runner protocol, planning, configuration, and
-//! result types. It must not depend on N-API or a Node runtime; the N-API
-//! binding lives in `turbosheet-napi` and consumes this crate.
+//! The wire protocol and runner live in `turbosheet-protocol` and
+//! `turbosheet-runner`. This crate keeps the reporters and re-exports both so
+//! existing call sites keep compiling while they migrate.
 
-pub mod classify;
-pub mod collection;
-pub mod config;
-pub mod discovery;
-pub mod exit_code;
-pub mod outcome;
-pub mod plan;
-pub mod protocol;
 pub mod reporter;
 pub mod reporters;
-pub mod result;
-pub mod scheduler;
-pub mod shutdown;
-pub mod worker;
+
+/// Protocol types, re-exported for callers that have not migrated yet.
+pub mod outcome {
+    pub use turbosheet_protocol::outcome::*;
+}
+pub mod plan {
+    pub use turbosheet_protocol::plan::*;
+}
+pub mod protocol {
+    pub use turbosheet_protocol::protocol::*;
+}
+pub mod result {
+    pub use turbosheet_protocol::result::*;
+}
+
+/// Runner types, re-exported for callers that have not migrated yet.
+pub mod classify {
+    pub use turbosheet_runner::classify::*;
+}
+pub mod collection {
+    pub use turbosheet_runner::collection::*;
+}
+pub mod config {
+    pub use turbosheet_runner::config::*;
+}
+pub mod discovery {
+    pub use turbosheet_runner::discovery::*;
+}
+pub mod exit_code {
+    pub use turbosheet_runner::exit_code::*;
+}
+pub mod scheduler {
+    pub use turbosheet_runner::scheduler::*;
+}
+pub mod shutdown {
+    pub use turbosheet_runner::shutdown::*;
+}
+pub mod worker {
+    pub use turbosheet_runner::worker::*;
+}
 
 pub use classify::{classify, finalize_result};
 pub use collection::{
@@ -50,6 +78,7 @@ pub use worker::{
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     #[test]
     fn reports_the_package_version() {

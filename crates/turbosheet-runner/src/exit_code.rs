@@ -1,7 +1,7 @@
 //! The exit-code contract as a pure function.
 
-use crate::outcome::Outcome;
-use crate::result::TestResult;
+use turbosheet_protocol::outcome::Outcome;
+use turbosheet_protocol::result::TestResult;
 
 /// Process exit code for a successful run.
 pub const EXIT_SUCCESS: i32 = 0;
@@ -44,6 +44,7 @@ pub const SUCCESS_OUTCOMES: [Outcome; 5] = [
 ];
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::expect_used)]
 mod tests {
     use super::*;
 
