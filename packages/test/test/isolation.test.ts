@@ -53,7 +53,7 @@ describe("default test isolation", () => {
 
     const fixtureTest = test.extend({
       workerCounter: [
-        async ({}, use) => {
+        async (_fixtures, use) => {
           await use({ value: 0 });
         },
         { scope: "worker" },

@@ -34,17 +34,12 @@ export async function main(): Promise<void> {
       token,
       protocolVersion: Number(process.env.TURBOSHEET_PROTOCOL_VERSION ?? 1),
     });
-    void session
-      .run()
-      .then(() => {
-        process.exit(0);
-      })
-      .catch((error: unknown) => {
-        process.stderr.write(
-          `turbosheet worker: ${error instanceof Error ? error.message : String(error)}\n`,
-        );
-        process.exit(1);
-      });
+    void session.run().catch((error: unknown) => {
+      process.stderr.write(
+        `turbosheet worker: ${error instanceof Error ? error.message : String(error)}\n`,
+      );
+      process.exit(1);
+    });
   });
 
   socket.once("error", (error: Error) => {

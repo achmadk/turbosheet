@@ -16,8 +16,8 @@ export interface LogCapture {
 
 export function captureLogs(onLog: (source: LogSource, message: string) => void): LogCapture {
   const entries: LogEntry[] = [];
-  const originalStdout = process.stdout.write;
-  const originalStderr = process.stderr.write;
+  const originalStdout = process.stdout.write.bind(process.stdout);
+  const originalStderr = process.stderr.write.bind(process.stderr);
   const originalConsole = {
     log: console.log,
     info: console.info,
@@ -60,22 +60,12 @@ export function captureLogs(onLog: (source: LogSource, message: string) => void)
 
   process.stdout.write = ((chunk: unknown, encoding?: unknown, callback?: unknown) => {
     if (!inConsole) emit("stdout", String(chunk));
-    return originalStdout.call(
-      process.stdout,
-      chunk as never,
-      encoding as never,
-      callback as never,
-    );
+    return originalStdout(chunk as never, encoding as never, callback as never);
   }) as typeof process.stdout.write;
 
   process.stderr.write = ((chunk: unknown, encoding?: unknown, callback?: unknown) => {
     if (!inConsole) emit("stderr", String(chunk));
-    return originalStderr.call(
-      process.stderr,
-      chunk as never,
-      encoding as never,
-      callback as never,
-    );
+    return originalStderr(chunk as never, encoding as never, callback as never);
   }) as typeof process.stderr.write;
 
   let restored = false;

@@ -3,13 +3,13 @@ import { afterEach, test } from "@turbosheet/test";
 const events: string[] = [];
 
 const fixtureTest = test.extend({
-  value: async ({}, use) => {
+  value: async (_fixtures, use) => {
     events.push("setup");
     await use("value");
     events.push("teardown");
   },
   workerValue: [
-    async ({}, use) => {
+    async (_fixtures, use) => {
       events.push("worker setup");
       await use({ count: 0 });
       console.log("worker teardown");

@@ -151,10 +151,14 @@ export class WorkerSession {
     let failure: string | undefined;
     try {
       const teardown = this.runtime.teardownWorker();
+      let timer: ReturnType<typeof setTimeout> | undefined;
       const timedOut = await Promise.race([
         teardown.then(() => false),
-        delay(graceMs).then(() => true),
+        new Promise<boolean>((resolveTimeout) => {
+          timer = setTimeout(() => resolveTimeout(true), Math.max(0, graceMs));
+        }),
       ]);
+      if (timer !== undefined) clearTimeout(timer);
       if (timedOut) {
         failure = `worker fixture teardown exceeded the ${Math.max(0, graceMs)} ms shutdown grace period`;
       }
@@ -242,8 +246,4 @@ function failedResult(plan: ExecutionPlan, message: string, logs: LogEntry[]): T
     steps: [],
     annotations: [],
   };
-}
-
-function delay(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, Math.max(0, milliseconds)));
 }

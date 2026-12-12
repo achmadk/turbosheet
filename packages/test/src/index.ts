@@ -15,7 +15,6 @@ import {
   testInfo,
   type FixtureDefinitions,
   type HookBody,
-  type TestAnnotation,
   type TestBody,
   type TestInfo,
   type TestOptions,

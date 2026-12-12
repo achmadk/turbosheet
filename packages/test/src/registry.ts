@@ -15,14 +15,14 @@ import type {
 
 export type TestAnnotation = ProtocolAnnotation;
 
-export type TestBody = (fixtures: Record<string, unknown>) => unknown | Promise<unknown>;
-export type HookBody = (fixtures: Record<string, unknown>) => unknown | Promise<unknown>;
+export type TestBody = (fixtures: Record<string, unknown>) => unknown;
+export type HookBody = (fixtures: Record<string, unknown>) => unknown;
 
 export type FixtureUse<T = unknown> = (value: T) => Promise<void>;
 export type FixtureFunction<T = unknown> = (
   fixtures: Record<string, unknown>,
   use: FixtureUse<T>,
-) => unknown | Promise<unknown>;
+) => unknown;
 
 export interface FixtureOptions {
   scope?: "test" | "worker";

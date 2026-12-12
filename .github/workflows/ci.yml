@@ -175,7 +175,7 @@ jobs:
         run: pnpm run build:js
 
       - name: Run the worker test suite
-        run: pnpm exec vp test run
+        run: pnpm exec vp test run packages/test/test
 
       - name: Run one fixture through the real CLI
         run: |

@@ -241,7 +241,7 @@ async function runAfterAll(
 async function runWithTimeout(
   name: string,
   timeoutMs: number,
-  body: () => unknown | Promise<unknown>,
+  body: () => unknown,
 ): Promise<BodyOutcome> {
   const startedAt = Date.now();
   let timedOut = false;

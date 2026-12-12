@@ -27,7 +27,7 @@ describe("test-scoped fixtures", () => {
       });
 
       const fixtureTest = test.extend({
-        value: async ({}, use) => {
+        value: async (_fixtures, use) => {
           const value = next;
           next += 1;
           events.push(`setup ${value}`);
@@ -37,10 +37,10 @@ describe("test-scoped fixtures", () => {
       });
 
       fixtureTest("first", async ({ value }) => {
-        events.push(`body ${value}`);
+        events.push(`body ${String(value)}`);
       });
       fixtureTest("second", async ({ value }) => {
-        events.push(`body ${value}`);
+        events.push(`body ${String(value)}`);
       });
     });
 
@@ -63,12 +63,12 @@ describe("test-scoped fixtures", () => {
   it("tears fixtures down in reverse setup order", async () => {
     const events: string[] = [];
     const fixtureTest = test.extend({
-      first: async ({}, use) => {
+      first: async (_fixtures, use) => {
         events.push("first setup");
         await use("first");
         events.push("first teardown");
       },
-      second: async ({}, use) => {
+      second: async (_fixtures, use) => {
         events.push("second setup");
         await use("second");
         events.push("second teardown");
@@ -84,7 +84,7 @@ describe("test-scoped fixtures", () => {
   it("fails the test when fixture setup throws and tears down created fixtures", async () => {
     const events: string[] = [];
     const fixtureTest = test.extend({
-      first: async ({}, use) => {
+      first: async (_fixtures, use) => {
         events.push("first setup");
         await use("first");
         events.push("first teardown");
@@ -111,7 +111,7 @@ describe("worker-scoped fixtures", () => {
     let teardowns = 0;
     const fixtureTest = test.extend({
       counter: [
-        async ({}, use) => {
+        async (_fixtures, use) => {
           setups += 1;
           const counter = { value: 0 };
           await use(counter);
@@ -143,7 +143,7 @@ describe("worker-scoped fixtures", () => {
   it("makes a worker-scoped fixture available to a test-scoped fixture", async () => {
     const fixtureTest = test.extend({
       root: [
-        async ({}, use) => {
+        async (_fixtures, use) => {
           await use(7);
         },
         { scope: "worker" },

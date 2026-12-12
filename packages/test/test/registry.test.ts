@@ -44,6 +44,7 @@ describe("live registrations", () => {
   });
 
   it("never calls Function.prototype.toString while registering or running", async () => {
+    // oxlint-disable-next-line typescript/unbound-method -- restored onto the prototype, never invoked unbound
     const original = Function.prototype.toString;
     Function.prototype.toString = () => {
       throw new Error("source reconstruction is forbidden");
