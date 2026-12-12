@@ -25,7 +25,7 @@ protect its claims exist.
 | Phase | Exit criterion                                                                | Status                    |
 | ----- | ----------------------------------------------------------------------------- | ------------------------- |
 | P0    | Make it honest: six-target CI green with the false-green corpus               | done, archived 2026-12-11 |
-| P1    | A runner you can trust: Playwright suites match outcomes after an import swap | in progress               |
+| P1    | A runner you can trust: Playwright suites match outcomes after an import swap | in progress (slice 1)     |
 | P2    | Chromium excellence: input, waiting, and network conformance; flake torture   | not started               |
 | P3    | Firefox and Safari: 95% Firefox conformance; WebKit subset documented         | frozen                    |
 | P4    | Debugging, visual, and scale: trace viewer, UI mode, visual review, serve     | not started               |
@@ -39,16 +39,18 @@ Frozen work lives in `openspec/frozen/`. It is preserved, not progress.
 Every item is one OpenSpec change with its acceptance tests in the proposal.
 `next` means not started.
 
-| Order | Change                       | Phase | Depends on | Status |
-| ----- | ---------------------------- | ----- | ---------- | ------ |
-| 1     | `playwright-test-api-slice`  | P1    | —          | active |
-| 2     | `extract-runner-protocol`    | P1    | —          | next   |
-| 3     | `config-and-projects`        | P1    | 1          | next   |
-| 4     | `extract-engine-boundary`    | P2    | 2          | next   |
-| 5     | `conformance-harness`        | P2    | 4          | next   |
-| 6     | `sharding-and-merge`         | P1    | 2, 3       | next   |
-| 7     | `mutation-and-fuzz-baseline` | gates | 2          | next   |
-| 8     | `benchmark-harness`          | gates | 2          | next   |
+| Order | Change                       | Phase | Depends on | Status   |
+| ----- | ---------------------------- | ----- | ---------- | -------- |
+| 1     | `playwright-test-api-slice`  | P1    | —          | archived |
+| 2     | `ci-truth-baseline`          | gates | 1          | active   |
+| 3     | `close-stale-changes`        | gates | —          | active   |
+| 4     | `extract-runner-protocol`    | P1    | 2, 3       | active   |
+| 5     | `config-and-projects`        | P1    | 4          | next     |
+| 6     | `extract-engine-boundary`    | P2    | 4          | next     |
+| 7     | `conformance-harness`        | P2    | 6          | next     |
+| 8     | `sharding-and-merge`         | P1    | 4, 5       | next     |
+| 9     | `mutation-and-fuzz-baseline` | gates | 4          | next     |
+| 10    | `benchmark-harness`          | gates | 4          | next     |
 
 ## Rules
 
