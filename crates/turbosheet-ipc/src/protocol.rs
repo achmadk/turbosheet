@@ -260,4 +260,21 @@ mod tests {
         let bytes = [0, 0, 0, 6, 0xa1, 0x64, b't', b'y', b'p', b'e'];
         assert!(decode_frame(&bytes).is_err());
     }
+
+    #[test]
+    fn malformed_frames_are_rejected_without_panicking() {
+        // Header shorter than four bytes.
+        assert!(decode_frame(&[]).is_err());
+        assert!(decode_frame(&[0, 0, 0]).is_err());
+
+        // Declared length above the 64 MiB ceiling.
+        let oversize = ((MAX_FRAME_BYTES as u32) + 1).to_be_bytes();
+        assert!(decode_frame(&oversize).is_err());
+
+        // Declared length longer than the payload that follows.
+        assert!(decode_frame(&[0, 0, 0, 8, 0xa0]).is_err());
+
+        // Declared length shorter than the payload, i.e. trailing bytes.
+        assert!(decode_frame(&[0, 0, 0, 1, 0xa0, 0x00]).is_err());
+    }
 }

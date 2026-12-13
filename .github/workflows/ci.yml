@@ -215,6 +215,72 @@ jobs:
       - name: Run the browser fixtures through the CLI
         run: cargo test -p turbosheet-cli --test meta_corpus -- --ignored
 
+  mutation:
+    name: Mutation scores
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.28.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-12-06
+
+      - uses: taiki-e/install-action@cargo-mutants
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate injected JavaScript payloads
+        run: pnpm run build:js
+
+      - name: Rust mutation score
+        run: |
+          set +e
+          # Mutants are spread over 4 jobs: the runner's own tests spawn worker
+          # child processes, and oversubscription turns them into false timeouts.
+          cargo mutants --gitignore true \
+            --file 'crates/turbosheet-ipc/src/**' \
+            --file crates/turbosheet-runner/src/classify.rs \
+            --file crates/turbosheet-runner/src/exit_code.rs \
+            --file crates/turbosheet-runner/src/config.rs \
+            --minimum-test-timeout 90 \
+            --jobs 4
+          code=$?
+          set -e
+          # 2 and 3 mean surviving or timed-out mutants, which the score gate judges.
+          if [ "$code" -ge 4 ]; then exit "$code"; fi
+          node scripts/check-mutation-score.mjs mutants.out/outcomes.json --floor 43
+
+      - name: TypeScript mutation score
+        if: always()
+        run: pnpm exec stryker run
+
+  fuzz:
+    name: Fuzz frame decoder
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-12-06
+
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+
+      - name: Run the decoder fuzz target
+        run: cargo fuzz run decode_frame -- -runs=2000 -max_total_time=120
+
   audit:
     name: Dependency audit
     runs-on: ubuntu-latest

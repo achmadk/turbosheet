@@ -40,13 +40,16 @@
   "devDependencies": {
     "@napi-rs/cli": "^3.12.0",
     "@playwright/test": "^1.65.2",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@turbosheet/test": "workspace:*",
     "@types/node": "^26.6.11",
     "cypress": "^16.5.1",
     "playwright": "^1.65.2",
     "typescript": "^7.0.2",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "vitest": "5.1.2"
   },
   "napi": {
     "binaryName": "turbosheet",

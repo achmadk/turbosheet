@@ -3,3 +3,6 @@ dist
 target
 *.node
 .vitest/
+mutants.out*/
+reports/
+.stryker-tmp/
