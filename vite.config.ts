@@ -5,13 +5,14 @@ export default defineConfig({
     "*": "vp check --fix",
   },
   fmt: {
-    ignorePatterns: ["meta/fixtures/**", "STATUS.md"],
+    // test-migration is compared byte-for-byte against `tsheet migrate` output.
+    ignorePatterns: ["meta/fixtures/**", "STATUS.md", "test-migration/**"],
   },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
-    ignorePatterns: ["vscode-extension/**", "meta/fixtures/**"],
+    ignorePatterns: ["vscode-extension/**", "meta/fixtures/**", "test-migration/**"],
   },
   test: {
     // Vitest v4 compatibility: preserve mock call history.

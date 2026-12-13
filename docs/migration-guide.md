@@ -1,6 +1,6 @@
 # TurboSheet Migration Guide
 
-Migrating to TurboSheet is fast and automated! TurboSheet provides an AST-based migration tool that will automatically rewrite your existing Playwright and Cypress tests to leverage TurboSheet's high-performance native engine.
+TurboSheet provides an AST-based migration tool that rewrites existing Playwright, Cypress, and Puppeteer tests into TurboSheet test files. No speed or memory advantage is claimed; see [CLAIMS.md](../CLAIMS.md).
 
 ## Using the CLI Tool
 
@@ -37,7 +37,7 @@ tsheet migrate playwright --dry-run
 
 ## Manual Steps
 
-While the CLI tool handles 90% of the migration, you may need to manually review:
+While the CLI tool handles most of the migration, you may need to manually review:
 
 1. **Custom Plugins/Extensions**: If you used Playwright/Cypress specific plugins, you will need to migrate them to TurboSheet plugins.
 2. **Network Interception**: Complex `cy.intercept` or `page.route` scenarios might require manual adjustment to match TurboSheet's native N-API network hooking.

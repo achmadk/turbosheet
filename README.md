@@ -116,8 +116,9 @@ No performance comparison against another framework is claimed. See
 - Chromium is the only browser backend with a source implementation.
 - Test-runner compatibility is proven against the checked-in corpus, not
   against arbitrary Playwright or Cypress suites.
-- The CLI currently exposes only the `test` command and the options listed
-  above.
+- The CLI exposes `test`, `install`, `devices`, `migrate`, `init`, `debug`,
+  `codegen`, `show-trace`, `export-trace`, and `help`; `test` is documented
+  above, `migrate` in [docs/migration-guide.md](./docs/migration-guide.md).
 
 ## Project documents
 

@@ -49,7 +49,7 @@ async function main() {
 
 function showHelp() {
   console.log(`
-TurboSheet CLI - High-performance browser automation
+TurboSheet CLI - Browser automation and test runner
 
 Usage: tsheet <command> [options]
 

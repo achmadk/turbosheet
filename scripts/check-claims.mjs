@@ -7,7 +7,7 @@
  *   node scripts/check-claims.mjs
  */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const failures = [];
 const claims = readFileSync("CLAIMS.md", "utf8");
@@ -52,6 +52,20 @@ for (const [name, text] of [
     )
   ) {
     failures.push(`${name} contains an unbacked performance, maturity, or completion claim`);
+  }
+}
+
+// Documents that describe migration carry the same rule as README: no speed or
+// memory advantage unless a CLAIMS.md row points at a recorded run.
+for (const name of readdirSync("docs")) {
+  if (!name.endsWith(".md") || !/migration/i.test(name)) continue;
+  const text = readFileSync(`docs/${name}`, "utf8");
+  if (
+    /high-performance|blazing|lightning|\bx faster\b|\d+ ?x faster|faster than|speed advantage|less memory/i.test(
+      text,
+    )
+  ) {
+    failures.push(`docs/${name} states an unbacked performance advantage`);
   }
 }
 

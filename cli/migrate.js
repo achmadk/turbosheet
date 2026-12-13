@@ -2,8 +2,34 @@
 const { statSync, readFileSync, writeFileSync } = require("fs");
 const { join } = require("path");
 
-// We'll put AST transformation logic in another file
-const { transformPlaywright, transformCypress } = require("./ast-transformer");
+const { transformPlaywright, transformCypress, transformPuppeteer } = require("./ast-transformer");
+
+// One entry per framework the command accepts: discovery pattern and help line.
+const FRAMEWORKS = {
+  playwright: {
+    pattern: /\.spec\.(ts|js)$/,
+    help: "Migrate Playwright tests (.spec.ts)",
+    transform: transformPlaywright,
+  },
+  cypress: {
+    pattern: /\.cy\.(ts|js)$/,
+    help: "Migrate Cypress tests (.cy.js/.cy.ts)",
+    transform: transformCypress,
+  },
+  puppeteer: {
+    pattern: /\.(spec|test)\.(ts|js)$/,
+    help: "Migrate Puppeteer tests that import puppeteer",
+    transform: transformPuppeteer,
+  },
+};
+
+// Source APIs with no TurboSheet equivalent yet. Reported per file so a
+// migration cannot look complete while quietly leaving a step unrunnable.
+const BLOCKERS = {
+  playwright: ["page.route(", "page.waitForResponse(", "page.frameLocator("],
+  cypress: ["cy.intercept(", "cy.session("],
+  puppeteer: ["page.setRequestInterception(", "page.exposeFunction("],
+};
 
 function usage() {
   console.log("Usage: tsheet migrate <framework> [options]");
@@ -11,8 +37,9 @@ function usage() {
   console.log("Migrate existing tests to TurboSheet format.");
   console.log("");
   console.log("Frameworks:");
-  console.log("  playwright   Migrate Playwright tests (.spec.ts)");
-  console.log("  cypress      Migrate Cypress tests (.cy.js/.cy.ts)");
+  for (const [name, { help }] of Object.entries(FRAMEWORKS)) {
+    console.log(`  ${name.padEnd(12)} ${help}`);
+  }
   console.log("");
   console.log("Options:");
   console.log("  --dry-run    Run migration without modifying files and print changes to stdout");
@@ -44,9 +71,10 @@ async function runMigrate(args) {
     process.exit(1);
   }
 
-  if (framework !== "playwright" && framework !== "cypress") {
+  const spec = FRAMEWORKS[framework];
+  if (!spec) {
     console.error(
-      `Error: Unsupported framework '${framework}'. Only 'playwright' and 'cypress' are supported.`,
+      `Error: Unsupported framework '${framework}'. Only 'playwright', 'cypress', and 'puppeteer' are supported.`,
     );
     process.exit(1);
   }
@@ -62,9 +90,13 @@ async function runMigrate(args) {
     }
   }
 
-  const pattern = framework === "playwright" ? /\.spec\.(ts|js)$/ : /\.cy\.(ts|js)$/;
+  const pattern = spec.pattern;
   console.log(`🔍 Searching for ${framework} tests in ${targetDir}...`);
-  const files = findFiles(targetDir, pattern);
+  let files = findFiles(targetDir, pattern);
+  if (framework === "puppeteer") {
+    // Playwright specs share the extension, so keep only files that import puppeteer.
+    files = files.filter((file) => readFileSync(file, "utf8").includes("puppeteer"));
+  }
 
   if (files.length === 0) {
     console.log(`No files found matching ${pattern}.`);
@@ -76,18 +108,22 @@ async function runMigrate(args) {
   let successCount = 0;
   let skipCount = 0;
   let errorCount = 0;
+  const blockers = [];
 
   for (const file of files) {
     console.log(`\n📄 Processing: ${file}`);
     try {
       const code = readFileSync(file, "utf8");
 
-      let newCode;
-      if (framework === "playwright") {
-        newCode = transformPlaywright(code, file);
-      } else {
-        newCode = transformCypress(code, file);
+      for (const api of BLOCKERS[framework]) {
+        if (code.includes(api)) {
+          const name = api.slice(0, -1);
+          console.log(`   ⚠️ Blocker: ${name} has no TurboSheet equivalent yet.`);
+          blockers.push(`${file}: ${name}`);
+        }
       }
+
+      const newCode = spec.transform(code, file);
 
       if (code === newCode) {
         console.log("   ⏭️ No changes needed.");
@@ -116,6 +152,7 @@ async function runMigrate(args) {
   console.log(`  Migrated:  ${successCount}`);
   console.log(`  Skipped:   ${skipCount}`);
   console.log(`  Errors:    ${errorCount}`);
+  console.log(`  Blockers:  ${blockers.length}`);
 
   if (isDryRun) {
     console.log("\n⚠️ This was a dry run. No files were modified.");

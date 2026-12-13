@@ -49,11 +49,12 @@ Every item is one OpenSpec change with its acceptance tests in the proposal.
 | 4b    | `node-support-matrix`          | gates | 4          | active   |
 | 5     | `config-and-projects`          | P1    | 4          | next     |
 | 5a    | `playwright-parity-suites`     | P1    | 5, 8       | proposed |
+| 5b    | `migration-truth`              | P1    | 4          | active   |
 | 6     | `extract-engine-boundary`      | P2    | 4          | next     |
 | 7     | `conformance-harness`          | P2    | 6          | next     |
 | 8     | `sharding-and-merge`           | P1    | 4, 5       | next     |
 | 9     | `mutation-and-fuzz-baseline`   | gates | 4          | archived |
-| 10    | `benchmark-harness`            | gates | 4          | next     |
+| 10    | `benchmark-harness`            | gates | 4, 5a, 5b  | proposed |
 | 11    | `component-frame-locator`      | P2    | 6          | deferred |
 
 ## Rules
