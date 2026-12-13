@@ -48,11 +48,11 @@ describe("engine assertions", () => {
   it("delegates web-first matchers to the native engine", async () => {
     const calls: string[] = [];
     const make = (prefix: string) => ({
-      to_be_visible: async () => {
-        calls.push(`${prefix}to_be_visible`);
+      toBeVisible: async () => {
+        calls.push(`${prefix}toBeVisible`);
       },
-      to_have_text: async (value: unknown) => {
-        calls.push(`${prefix}to_have_text:${String(value)}`);
+      toHaveText: async (value: unknown) => {
+        calls.push(`${prefix}toHaveText:${String(value)}`);
       },
     });
 
@@ -66,7 +66,7 @@ describe("engine assertions", () => {
     await expect(locator).toHaveText("Receipt");
     await expect(locator).not.toBeVisible();
 
-    vitestExpect(calls).toEqual(["to_have_text:Receipt", "not.to_be_visible"]);
+    vitestExpect(calls).toEqual(["toHaveText:Receipt", "not.toBeVisible"]);
   });
 
   it("treats an unknown object as a value", () => {
