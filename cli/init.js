@@ -1,10 +1,7 @@
-import { promises as fs } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
+const { promises: fs } = require("fs");
+const { join } = require("path");
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-export async function initCI(provider) {
+async function initCI(provider) {
   switch (provider) {
     case "github":
       await generateGitHubWorkflow();
@@ -56,9 +53,9 @@ jobs:
         id: browser-cache
         with:
           path: ~/.cache/turbosheet
-          key: browsers-$\{{ runner.os }}-$\{{ hashFiles('**/package-lock.json') }}
+          key: browsers-\${{ runner.os }}-\${{ hashFiles('**/package-lock.json') }}
           restore-keys: |
-            browsers-$\{{ runner.os }}-
+            browsers-\${{ runner.os }}-
 
       - name: Install dependencies
         run: npm ci
@@ -133,8 +130,8 @@ test:
   console.log(`  Created ${gitlabCIPath}`);
 }
 
-export async function initProject() {
-  const files = [{ path: "tsheet.config.ts", content: getDefaultConfig() }];
+async function initProject(cwd = process.cwd()) {
+  const files = [{ path: join(cwd, "tsheet.config.ts"), content: getDefaultConfig() }];
 
   for (const file of files) {
     await fs.writeFile(file.path, file.content);
@@ -143,14 +140,13 @@ export async function initProject() {
 }
 
 function getDefaultConfig() {
-  return `import { defineConfig } from 'tsheet';
+  return `import { defineConfig } from 'turbosheet';
 
 export default defineConfig({
   testDir: './tests',
-  workers: 4,
-  retries: 1,
-  timeout: 30000,
-  reporter: ['html', 'junit'],
+  workers: 1,
+  retries: 0,
+  reporter: 'list',
   projects: [
     {
       name: 'chromium',
@@ -162,3 +158,5 @@ export default defineConfig({
 });
 `;
 }
+
+module.exports = { initCI, initProject };

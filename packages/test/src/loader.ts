@@ -6,10 +6,72 @@
  * file with an actionable collection error instead of silently skipping it.
  */
 
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
+import { createRequire, registerHooks } from "node:module";
 import type { CollectedDefinitions } from "./registry.ts";
 import { collectedDefinitions, resetRegistry } from "./registry.ts";
+
+const requireFromHere = createRequire(import.meta.url);
+
+// Playwright test files use extensionless relative imports and some use
+// non-erasable TypeScript (parameter properties, legacy decorators). Node's
+// native loader handles neither, so resolve the suffix and transpile only the
+// files that need it.
+const registerLoader = registerHooks as unknown as
+  | ((hooks: {
+      resolve: (
+        specifier: string,
+        context: object,
+        nextResolve: (specifier: string, context: object) => { url: string },
+      ) => { url: string };
+      load: (
+        url: string,
+        context: object,
+        nextLoad: (url: string, context: object) => { source?: string | ArrayBuffer },
+      ) => { source?: string | ArrayBuffer };
+    }) => void)
+  | undefined;
+
+if (typeof registerLoader === "function") {
+  registerLoader({
+    resolve(specifier, context, nextResolve) {
+      if (!specifier.startsWith(".") || /\.[cm]?[jt]sx?$/.test(specifier)) {
+        return nextResolve(specifier, context);
+      }
+      for (const suffix of [".ts", ".mts", ".tsx", "/index.ts"]) {
+        try {
+          return nextResolve(specifier + suffix, context);
+        } catch (error) {
+          if ((error as { code?: string }).code !== "ERR_MODULE_NOT_FOUND") throw error;
+        }
+      }
+      return nextResolve(specifier, context);
+    },
+    load(url, context, nextLoad) {
+      if (!/\.[cm]?ts$/.test(new URL(url).pathname)) return nextLoad(url, context);
+      // Read before nextLoad: Node's strip-only pass rejects parameter
+      // properties and decorators instead of handing them to this hook.
+      const source = readFileSync(fileURLToPath(url), "utf8");
+      const needsTransform =
+        /^\s*@\w+/m.test(source) ||
+        /constructor\s*\([^)]*\b(private|public|protected|readonly)\b/.test(source);
+      if (!needsTransform) return nextLoad(url, context);
+      const ts = requireFromHere("typescript-legacy") as typeof import("typescript-legacy");
+      const output = ts.transpileModule(source, {
+        fileName: new URL(url).pathname,
+        compilerOptions: {
+          module: ts.ModuleKind.ESNext,
+          target: ts.ScriptTarget.ES2022,
+          experimentalDecorators: true,
+          useDefineForClassFields: false,
+        },
+      });
+      return { format: "module", source: output.outputText, shortCircuit: true };
+    },
+  });
+}
 
 export type CollectionFailureKind =
   | "read"

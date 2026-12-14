@@ -43,12 +43,13 @@ pub trait Worker: Send {
 pub type WorkerFactory = dyn Fn() -> Result<Box<dyn Worker>, String> + Send + Sync;
 
 /// How many workers to use and how often to retry hard failures.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SchedulerConfig {
     pub workers: usize,
     pub retries: u32,
     pub timeouts: TimeoutConfig,
     pub shutdown_grace_ms: u64,
+    pub project: Option<String>,
 }
 
 impl SchedulerConfig {
@@ -63,7 +64,14 @@ impl SchedulerConfig {
             retries,
             timeouts,
             shutdown_grace_ms,
+            project: None,
         }
+    }
+
+    /// Record this run's project name on every planned test.
+    pub fn with_project(mut self, project: Option<String>) -> Self {
+        self.project = project;
+        self
     }
 }
 
@@ -74,6 +82,7 @@ impl Default for SchedulerConfig {
             retries: 0,
             timeouts: TimeoutConfig::default(),
             shutdown_grace_ms: 5_000,
+            project: None,
         }
     }
 }
@@ -197,12 +206,14 @@ impl<'a> Scheduler<'a> {
             }
         };
 
-        let plans = match PlanBuilder::new(file.path.clone())
+        let mut builder = PlanBuilder::new(file.path.clone())
             .default_timeout_ms(self.config.timeouts.test_timeout_ms)
             .with_tests(loaded.tests)
-            .with_hooks(loaded.hooks)
-            .build()
-        {
+            .with_hooks(loaded.hooks);
+        if let Some(project) = &self.config.project {
+            builder = builder.project(project.clone());
+        }
+        let plans = match builder.build() {
             Ok(plans) => plans,
             Err(error) => {
                 let result =
@@ -602,6 +613,7 @@ mod tests {
             retries,
             timeouts: TimeoutConfig::default(),
             shutdown_grace_ms: 1,
+            project: None,
         }
     }
 

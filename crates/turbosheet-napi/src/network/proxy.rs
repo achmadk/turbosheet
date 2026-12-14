@@ -1,5 +1,5 @@
 use crate::network::pattern::UrlPattern;
-use crate::network::route::{JsRoute, RouteAction, RouteRequest};
+use crate::network::route::{register_route, RouteAction, RouteRequest};
 use bytes::Bytes;
 use dashmap::DashMap;
 use http_body_util::{BodyExt, Full};
@@ -17,7 +17,7 @@ lazy_static! {
     pub static ref PAGE_PROXIES: DashMap<String, NetworkProxy> = DashMap::new();
 }
 
-pub type RouteCallback = Arc<ThreadsafeFunction<JsRoute>>;
+pub type RouteCallback = Arc<ThreadsafeFunction<u32>>;
 
 pub struct RouteHandler {
     pub pattern: UrlPattern,
@@ -148,9 +148,9 @@ async fn proxy_request(
             post_data: post_data.clone(),
         };
 
-        let route = JsRoute::new(route_req, tx);
+        let route_id = register_route(route_req, tx);
 
-        let status = callback.call(Ok(route), ThreadsafeFunctionCallMode::NonBlocking);
+        let status = callback.call(Ok(route_id), ThreadsafeFunctionCallMode::NonBlocking);
 
         if status == napi::Status::Ok {
             if let Ok(action) = rx.await {

@@ -101,6 +101,11 @@ const {
 
 const launch = launchWithDefaults;
 
+/** Identity helper for `tsheet.config.ts`; validation happens in the CLI. */
+function defineConfig(config) {
+  return config;
+}
+
 const COMPONENT_TIMEOUT = 5000;
 
 class ComponentLocator {
@@ -338,6 +343,7 @@ async function mount(component, options = {}) {
 
 module.exports = {
   launch,
+  defineConfig,
   expect: nativeBinding.expect,
   devices,
   version,

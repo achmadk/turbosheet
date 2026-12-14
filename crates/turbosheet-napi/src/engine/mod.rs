@@ -348,6 +348,23 @@ pub trait PageEngine: Send + Sync {
         Ok(())
     }
 
+    // Virtual time (page.clock) — Chromium only.
+    async fn clock_install(&self, _time_ms: f64) -> Result<(), TurbosheetError> {
+        Err(TurbosheetError::Other(
+            "clock is not supported on this engine".into(),
+        ))
+    }
+    async fn clock_advance(&self, _budget_ms: f64) -> Result<(), TurbosheetError> {
+        Err(TurbosheetError::Other(
+            "clock is not supported on this engine".into(),
+        ))
+    }
+    async fn add_init_script(&self, _script: String) -> Result<(), TurbosheetError> {
+        Err(TurbosheetError::Other(
+            "addInitScript is not supported on this engine".into(),
+        ))
+    }
+
     // ── Video Recording ───────────────────────────────────────────
     /// Start recording the page viewport via CDP screencast.
     /// `config_json` is optional JSON-serialized `VideoConfig`.

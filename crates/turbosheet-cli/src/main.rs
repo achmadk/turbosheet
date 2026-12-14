@@ -61,6 +61,7 @@ struct TestOptions {
     workers: usize,
     retries: u32,
     timeout_ms: u64,
+    project: Option<String>,
 }
 
 fn parse_test_args(args: &[String]) -> Result<TestOptions, String> {
@@ -70,6 +71,7 @@ fn parse_test_args(args: &[String]) -> Result<TestOptions, String> {
         workers: 1,
         retries: 0,
         timeout_ms: 30_000,
+        project: None,
     };
 
     let mut index = 0;
@@ -90,6 +92,9 @@ fn parse_test_args(args: &[String]) -> Result<TestOptions, String> {
             }
             "--timeout" => {
                 options.timeout_ms = parse_number(args, &mut index, arg)?;
+            }
+            "--project" => {
+                options.project = Some(next_value(args, &mut index, arg)?.to_string());
             }
             other if other.starts_with('-') => {
                 return Err(format!("unknown option '{other}'"));
@@ -166,7 +171,8 @@ fn run_tests(options: &TestOptions) -> ExitCode {
         }
     };
 
-    let config = SchedulerConfig::new(options.workers, options.retries, timeouts, 5_000);
+    let config = SchedulerConfig::new(options.workers, options.retries, timeouts, 5_000)
+        .with_project(options.project.clone());
     let factory = move || -> Result<Box<dyn Worker>, String> {
         let command = WorkerCommand::node(entry.clone());
         WorkerSupervisor::spawn(command, timeouts)

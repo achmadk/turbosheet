@@ -4,7 +4,13 @@
  * never launches a browser.
  */
 
-import { createBrowser, type BrowserLike } from "./browser.ts";
+import {
+  createBrowser,
+  contextOptionsFromUse,
+  useOptions,
+  withBaseUrl,
+  type BrowserLike,
+} from "./browser.ts";
 import type { FixtureDefinition, FixtureDefinitions, FixtureFunction } from "./registry.ts";
 import type { TestError } from "./protocol.ts";
 
@@ -34,7 +40,9 @@ export const builtinFixtures: FixtureDefinitions = {
   ],
   context: [
     async ({ browser }, use) => {
-      const context = await (browser as BrowserLike).newContext();
+      const context = await (browser as BrowserLike).newContext(
+        contextOptionsFromUse(useOptions()),
+      );
       await use(context);
       await (context as { close: () => Promise<void> }).close();
     },
@@ -43,7 +51,7 @@ export const builtinFixtures: FixtureDefinitions = {
   page: [
     async ({ context }, use) => {
       const page = await (context as { newPage: () => Promise<unknown> }).newPage();
-      await use(page);
+      await use(withBaseUrl(page as Record<string, unknown>, useOptions().baseURL) as unknown);
       await (page as { close?: () => Promise<void> }).close?.();
     },
     { scope: "test" },
@@ -248,18 +256,73 @@ function lazyFixture(resolve: () => Promise<unknown>): unknown {
   let pending: Promise<unknown> | undefined;
   const get = () => (pending ??= resolve());
 
-  return new Proxy(Object.create(null), {
+  return new Proxy(function () {}, {
     get(_target, property) {
       if (property === "then" || property === Symbol.toStringTag) return undefined;
-      if (property === "toString") return () => "[TurboSheet lazy fixture]";
+      return memberProxy(property);
+    },
+  });
+
+  function memberProxy(property: PropertyKey): unknown {
+    return new Proxy(function () {}, {
+      get(_target, inner) {
+        if (inner === "then" || inner === Symbol.toStringTag) return undefined;
+        return (...args: unknown[]) => callMember(property, inner, args);
+      },
+      apply(_target, _thisArg, args: unknown[]) {
+        return callMember(property, undefined, args);
+      },
+    });
+  }
+
+  function callMember(
+    property: PropertyKey,
+    inner: PropertyKey | undefined,
+    args: unknown[],
+  ): unknown {
+    return chain(
+      get().then((value) => {
+        const owner = (value as Record<PropertyKey, unknown>)[property];
+        const member =
+          inner === undefined
+            ? owner
+            : (owner as Record<PropertyKey, unknown> | undefined)?.[inner];
+        if (typeof member === "function") {
+          return (member as (...innerArgs: unknown[]) => unknown).apply(
+            inner === undefined ? value : owner,
+            args,
+          );
+        }
+        return member;
+      }),
+    );
+  }
+}
+
+/** A thenable that also forwards chained member calls (Playwright style). */
+function chain(pending: Promise<unknown>): unknown {
+  return new Proxy(function () {}, {
+    get(_target, property) {
+      if (property === "then") return pending.then.bind(pending);
+      if (property === "catch") return pending.catch.bind(pending);
+      if (property === "finally") return pending.finally.bind(pending);
+      if (property === Symbol.toStringTag) return "Promise";
       return (...args: unknown[]) =>
-        get().then((value) => {
-          const member = (value as Record<PropertyKey, unknown>)[property];
-          if (typeof member === "function") {
-            return (member as (...inner: unknown[]) => unknown).apply(value, args);
-          }
-          return member;
-        });
+        chain(
+          pending.then((value) => {
+            const member = (value as Record<PropertyKey, unknown>)[property];
+            return typeof member === "function"
+              ? (member as (...innerArgs: unknown[]) => unknown).apply(value, args)
+              : member;
+          }),
+        );
+    },
+    apply(_target, _thisArg, args: unknown[]) {
+      return chain(
+        pending.then((value) =>
+          typeof value === "function" ? (value as (...a: unknown[]) => unknown)(...args) : value,
+        ),
+      );
     },
   });
 }

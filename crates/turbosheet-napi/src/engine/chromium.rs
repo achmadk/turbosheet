@@ -999,35 +999,15 @@ impl ChromiumPageEngine {
 impl ChromiumPageEngine {
     /// Returns the (x, y) center coordinates of the first element matching `selector`.
     async fn get_element_center(&self, selector: &str) -> Result<(f64, f64), TurbosheetError> {
-        let mut guard = self.lock_page().await?;
-        if let Some(page) = guard.as_mut() {
-            let escaped =
-                serde_json::to_string(&selector).unwrap_or_else(|_| format!("\"{}\"", selector));
-            let js = format!(
-                "(function() {{ var el = document.querySelector({}); if (!el) return null; \
-                 var r = el.getBoundingClientRect(); \
-                 return JSON.stringify({{x: r.left + r.width/2, y: r.top + r.height/2}}); }})()",
-                escaped
-            );
-            let res = page.evaluate(js).await.map_err(|e| {
-                TurbosheetError::Other(format!(
-                    "get_element_center failed for '{}': {}",
-                    selector, e
-                ))
-            })?;
-            let json = res.into_value::<String>().map_err(|_| {
-                TurbosheetError::Other(format!(
-                    "Element '{}' not found or has no bounding rect",
-                    selector
-                ))
-            })?;
-            let obj: serde_json::Value = serde_json::from_str(&json)
-                .map_err(|e| TurbosheetError::Other(format!("JSON parse error: {}", e)))?;
-            let x = obj["x"].as_f64().unwrap_or(0.0);
-            let y = obj["y"].as_f64().unwrap_or(0.0);
-            return Ok((x, y));
-        }
-        Err(TurbosheetError::Other("Page is closed".to_string()))
+        let data = self
+            .invoke_action(
+                "elementCenter",
+                vec![serde_json::Value::String(selector.to_string())],
+            )
+            .await?;
+        let x = data.get("x").and_then(|v| v.as_f64()).unwrap_or(0.0);
+        let y = data.get("y").and_then(|v| v.as_f64()).unwrap_or(0.0);
+        Ok((x, y))
     }
 }
 
@@ -1063,7 +1043,9 @@ impl ChromiumPageEngine {
                 use napi::threadsafe_function::ThreadsafeFunctionCallMode;
 
                 use crate::network::proxy::PAGE_PROXIES;
-                use crate::network::route::{JsRoute, RouteAction, RouteRequest};
+                use crate::network::route::{
+                    register_route, remove_route, RouteAction, RouteRequest,
+                };
                 use base64::{engine::general_purpose::STANDARD, Engine as _};
                 use chromiumoxide::cdp::browser_protocol::fetch::{
                     ContinueRequestParams, FailRequestParams, FulfillRequestParams, HeaderEntry,
@@ -1122,9 +1104,10 @@ impl ChromiumPageEngine {
                             headers,
                             post_data,
                         };
-                        let route = JsRoute::new(route_req, tx);
+                        let route_id = register_route(route_req, tx);
 
-                        let _ = callback.call(Ok(route), ThreadsafeFunctionCallMode::NonBlocking);
+                        let _ =
+                            callback.call(Ok(route_id), ThreadsafeFunctionCallMode::NonBlocking);
 
                         let action = rx.await.unwrap_or(RouteAction::Continue(
                             crate::network::route::RouteContinueOptions {
@@ -1134,6 +1117,7 @@ impl ChromiumPageEngine {
                                 post_data: None,
                             },
                         ));
+                        remove_route(route_id);
 
                         match action {
                             RouteAction::Fulfill(opts) => {
@@ -1161,6 +1145,9 @@ impl ChromiumPageEngine {
                             RouteAction::Continue(ref opts) => {
                                 let mut builder = ContinueRequestParams::builder()
                                     .request_id(event.request_id.clone());
+                                if let Some(ref u) = opts.url {
+                                    builder = builder.url(u);
+                                }
                                 if let Some(ref m) = opts.method {
                                     builder = builder.method(m);
                                 }
@@ -1169,6 +1156,9 @@ impl ChromiumPageEngine {
                                         builder =
                                             builder.header(HeaderEntry::new(name, value));
                                     }
+                                }
+                                if let Some(ref body) = opts.post_data {
+                                    builder = builder.post_data(STANDARD.encode(body));
                                 }
                                 if let Ok(params) = builder.build() {
                                     let _ = page_clone.execute(params).await;
@@ -1211,6 +1201,72 @@ impl ChromiumPageEngine {
             let disable_params = chromiumoxide::cdp::browser_protocol::fetch::DisableParams {};
             let _ = page.execute(disable_params).await;
         }
+        Ok(())
+    }
+
+    /// Install a paused virtual clock at `time_ms` (Unix epoch milliseconds).
+    pub async fn clock_install(&self, time_ms: f64) -> Result<(), TurbosheetError> {
+        use chromiumoxide::cdp::browser_protocol::emulation::{
+            SetVirtualTimePolicyParams, VirtualTimePolicy,
+        };
+        use chromiumoxide::cdp::browser_protocol::network::TimeSinceEpoch;
+
+        let params = SetVirtualTimePolicyParams::builder()
+            .policy(VirtualTimePolicy::Pause)
+            .initial_virtual_time(TimeSinceEpoch::new(time_ms / 1000.0))
+            .build()
+            .map_err(|e| TurbosheetError::Other(e.to_string()))?;
+        let mut guard = self.lock_page().await?;
+        let page = guard
+            .as_mut()
+            .ok_or_else(|| TurbosheetError::Other("page is not open".into()))?;
+        page.execute(params)
+            .await
+            .map_err(|e| TurbosheetError::Other(format!("clock.install failed: {e}")))?;
+        Ok(())
+    }
+
+    /// Advance the installed virtual clock by `budget_ms`, keeping it paused.
+    pub async fn clock_advance(&self, budget_ms: f64) -> Result<(), TurbosheetError> {
+        use chromiumoxide::cdp::browser_protocol::emulation::{
+            EventVirtualTimeBudgetExpired, SetVirtualTimePolicyParams, VirtualTimePolicy,
+        };
+
+        let params = SetVirtualTimePolicyParams::builder()
+            .policy(VirtualTimePolicy::Advance)
+            .budget(budget_ms)
+            .build()
+            .map_err(|e| TurbosheetError::Other(e.to_string()))?;
+        let mut guard = self.lock_page().await?;
+        let page = guard
+            .as_mut()
+            .ok_or_else(|| TurbosheetError::Other("page is not open".into()))?;
+        let mut expired = page
+            .event_listener::<EventVirtualTimeBudgetExpired>()
+            .await
+            .map_err(|e| TurbosheetError::Other(format!("clock.advance failed: {e}")))?;
+        page.execute(params)
+            .await
+            .map_err(|e| TurbosheetError::Other(format!("clock.advance failed: {e}")))?;
+        expired
+            .next()
+            .await
+            .ok_or_else(|| TurbosheetError::Other("clock.advance budget never expired".into()))?;
+        Ok(())
+    }
+
+    /// Run `script` on every new document before page scripts execute.
+    pub async fn add_init_script(&self, script: String) -> Result<(), TurbosheetError> {
+        use chromiumoxide::cdp::browser_protocol::page::AddScriptToEvaluateOnNewDocumentParams;
+
+        let params = AddScriptToEvaluateOnNewDocumentParams::new(script);
+        let mut guard = self.lock_page().await?;
+        let page = guard
+            .as_mut()
+            .ok_or_else(|| TurbosheetError::Other("page is not open".into()))?;
+        page.execute(params)
+            .await
+            .map_err(|e| TurbosheetError::Other(format!("addInitScript failed: {e}")))?;
         Ok(())
     }
 }
@@ -1294,6 +1350,26 @@ impl PageEngine for ChromiumPageEngine {
                 )))
             }
         }
+    }
+
+    async fn enable_fetch_interception(&self, page_id: &str) -> Result<(), TurbosheetError> {
+        ChromiumPageEngine::enable_fetch_interception(self, page_id).await
+    }
+
+    async fn disable_fetch_interception(&self) -> Result<(), TurbosheetError> {
+        ChromiumPageEngine::disable_fetch_interception(self).await
+    }
+
+    async fn clock_install(&self, time_ms: f64) -> Result<(), TurbosheetError> {
+        ChromiumPageEngine::clock_install(self, time_ms).await
+    }
+
+    async fn clock_advance(&self, budget_ms: f64) -> Result<(), TurbosheetError> {
+        ChromiumPageEngine::clock_advance(self, budget_ms).await
+    }
+
+    async fn add_init_script(&self, script: String) -> Result<(), TurbosheetError> {
+        ChromiumPageEngine::add_init_script(self, script).await
     }
 
     async fn goto(&self, url: &str, state: LoadState) -> Result<(), TurbosheetError> {
@@ -1544,23 +1620,15 @@ impl PageEngine for ChromiumPageEngine {
     }
 
     async fn text_content(&self, selector: &str) -> Result<Option<String>, TurbosheetError> {
-        let mut page_guard = self.lock_page().await?;
-        if let Some(page) = page_guard.as_mut() {
-            let element = match page.find_element(selector).await {
-                Ok(e) => e,
-                Err(_) => return Ok(None),
-            };
-
-            let text = element.inner_text().await.map_err(|e| {
-                TurbosheetError::Other(format!(
-                    "Failed to get text content for '{}': {}",
-                    selector, e
-                ))
-            })?;
-
-            return Ok(text);
-        }
-        Err(TurbosheetError::Other("Page is closed".to_string()))
+        // Use the injected resolver so Playwright selectors (text=, role=,
+        // data-testid=) work here too; find_element only accepts CSS.
+        let data = self
+            .invoke_action(
+                "innerText",
+                vec![serde_json::Value::String(selector.to_string())],
+            )
+            .await?;
+        Ok(data.as_str().map(str::to_string))
     }
 
     async fn is_visible(&self, selector: &str) -> Result<bool, TurbosheetError> {

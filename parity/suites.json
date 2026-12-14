@@ -1,0 +1,21 @@
+{
+  "suites": [
+    {
+      "name": "playwright-examples",
+      "repo": "https://github.com/microsoft/playwright-examples.git",
+      "commit": "4eb82aedf58321da90332e5f7316b64d5914a6b1",
+      "testDir": "tests",
+      "configFile": "playwright.config.ts",
+      "project": "chromium",
+      "playwrightVersion": "1.45.0",
+      "tsheetConfig": {
+        "testDir": "./tests",
+        "testMatch": ["**/*.spec.ts"],
+        "reporter": "json",
+        "workers": 1,
+        "retries": 0,
+        "projects": [{ "name": "chromium" }]
+      }
+    }
+  ]
+}

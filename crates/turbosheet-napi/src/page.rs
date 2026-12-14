@@ -6,7 +6,10 @@ use crate::engine::PAGES;
 use crate::locator::{JsFrameLocator, JsLocator};
 use crate::network::pattern::UrlPattern;
 use crate::network::proxy::{NetworkProxy, RouteHandler, PAGE_PROXIES};
-use crate::network::route::JsRoute;
+use crate::network::route::{
+    abort_route, continue_route, fulfill_route, route_request, RouteContinueOptions,
+    RouteFulfillOptions, RouteRequest,
+};
 use napi::threadsafe_function::ThreadsafeFunction;
 use tracing::warn;
 
@@ -63,7 +66,7 @@ impl JsPage {
     pub async fn route(
         &self,
         pattern: String,
-        #[napi(ts_arg_type = "(route: JsRoute) => void")] handler: ThreadsafeFunction<JsRoute>,
+        #[napi(ts_arg_type = "(routeId: number) => void")] handler: ThreadsafeFunction<u32>,
     ) -> Result<()> {
         let proxy = if let Some(p) = PAGE_PROXIES.get(&self.page_id) {
             p.clone()
@@ -99,6 +102,58 @@ impl JsPage {
         }
 
         Ok(())
+    }
+
+    #[napi]
+    pub fn route_request(&self, route_id: u32) -> Result<RouteRequest> {
+        route_request(route_id)
+    }
+
+    #[napi]
+    pub fn route_fulfill(&self, route_id: u32, options: RouteFulfillOptions) -> Result<()> {
+        fulfill_route(route_id, options)
+    }
+
+    #[napi]
+    pub fn route_continue(
+        &self,
+        route_id: u32,
+        options: Option<RouteContinueOptions>,
+    ) -> Result<()> {
+        continue_route(route_id, options)
+    }
+
+    #[napi]
+    pub fn route_abort(&self, route_id: u32) -> Result<()> {
+        abort_route(route_id)
+    }
+
+    #[napi]
+    pub async fn clock_install(&self, time_ms: f64) -> Result<()> {
+        let page = self.page()?;
+        page.engine.clock_install(time_ms).await?;
+        Ok(())
+    }
+
+    #[napi]
+    pub async fn clock_advance(&self, budget_ms: f64) -> Result<()> {
+        let page = self.page()?;
+        page.engine.clock_advance(budget_ms).await?;
+        Ok(())
+    }
+
+    #[napi]
+    pub async fn add_init_script(&self, script: String) -> Result<()> {
+        let page = self.page()?;
+        page.engine.add_init_script(script).await?;
+        Ok(())
+    }
+
+    fn page(&self) -> Result<Arc<crate::engine::Page>> {
+        PAGES
+            .get(&self.page_id)
+            .and_then(|w| w.upgrade())
+            .ok_or_else(|| napi::Error::from_reason(format!("Page {} not found", self.page_id)))
     }
 
     #[napi]

@@ -7,3 +7,4 @@ mutants.out*/
 reports/
 .stryker-tmp/
 test-migration/run/
+parity/.work/

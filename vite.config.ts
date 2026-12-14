@@ -12,7 +12,12 @@ export default defineConfig({
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
-    ignorePatterns: ["vscode-extension/**", "meta/fixtures/**", "test-migration/**"],
+    ignorePatterns: [
+      "vscode-extension/**",
+      "meta/fixtures/**",
+      "test-migration/**",
+      "test-config/**",
+    ],
   },
   test: {
     // Vitest v4 compatibility: preserve mock call history.
@@ -21,7 +26,12 @@ export default defineConfig({
     // https://vitest.dev/guide/migration/#clearmocks-is-enabled-by-default
     clearMocks: false,
     include: [...configDefaults.include, "__test__/**/*.spec.ts"],
-    exclude: [...configDefaults.exclude, "test-migration/**", "__test__/component.test.js"],
+    exclude: [
+      ...configDefaults.exclude,
+      "test-migration/**",
+      "parity/**",
+      "__test__/component.test.js",
+    ],
     testTimeout: 60_000,
     hookTimeout: 60_000,
     retry: 0,

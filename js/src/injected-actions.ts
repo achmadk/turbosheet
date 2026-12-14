@@ -87,14 +87,19 @@
     root: Document | Element = document,
   ): Element[] {
     return Array.from(root.querySelectorAll("*")).filter((el: Element) => {
+      const tag = el.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEMPLATE") {
+        return false;
+      }
       if (el.children.length > 0) {
         const hasDirectText = Array.from(el.childNodes).some(
           (node: Node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim().length,
         );
         if (!hasDirectText) return false;
       }
-      const content = (el.textContent || "").trim();
-      return options.exact ? content === text : content.includes(text);
+      const content = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (options.exact) return content === text.trim();
+      return content.toLowerCase().includes(text.replace(/\s+/g, " ").trim().toLowerCase());
     });
   };
 
@@ -447,6 +452,13 @@
     const el = ts.querySelector(selector);
     if (!el) return null;
     return (el as HTMLElement).innerText;
+  };
+
+  ts.elementCenter = async function (selector: string): Promise<{ x: number; y: number } | null> {
+    const el = ts.querySelector(selector);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   };
 
   ts.innerHTML = async function (selector: string): Promise<string | null> {

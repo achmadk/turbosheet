@@ -19,11 +19,86 @@ export interface LaunchOptions {
 }
 
 /**
+ * Options passed to `newContext`, matching the env the CLI derives from `use`.
+ */
+export interface ContextOptions {
+  viewport?: { width: number; height: number };
+  userAgent?: string;
+  locale?: string;
+  colorScheme?: string;
+  timezoneId?: string;
+  deviceScaleFactor?: number;
+}
+
+/**
+ * A named device preset returned by {@link devices}.
+ */
+export interface DeviceDescriptor {
+  name: string;
+  viewport: { width: number; height: number };
+  userAgent: string;
+  deviceScaleFactor: number;
+  hasTouch: boolean;
+  isMobile: boolean;
+}
+
+/**
+ * Fields accepted under `use`.
+ */
+export interface UseOptions {
+  browser?: "chromium";
+  viewport?: { width: number; height: number };
+  device?: string;
+  userAgent?: string;
+  locale?: string;
+  colorScheme?: string;
+  timezone?: string;
+  baseURL?: string;
+}
+
+export interface ProjectConfig {
+  name: string;
+  use?: UseOptions;
+  retries?: number;
+  timeout?: number;
+}
+
+export interface WebServerConfig {
+  command: string;
+  url: string;
+  timeout?: number;
+  reuseExistingServer?: boolean;
+  env?: Record<string, string>;
+}
+
+export interface TsheetConfig {
+  testDir?: string;
+  testMatch?: string[];
+  outputDir?: string;
+  workers?: number;
+  retries?: number;
+  timeout?: number;
+  reporter?: "list" | "line" | "dot" | "json" | "html" | "junit" | "github";
+  fullyParallel?: boolean;
+  forbidOnly?: boolean;
+  forbidDescribeOnly?: boolean;
+  projects?: ProjectConfig[];
+  use?: UseOptions;
+  webServer?: WebServerConfig | null;
+}
+
+/** Identity helper for `tsheet.config.ts`; the CLI validates the result. */
+export function defineConfig(config: TsheetConfig): TsheetConfig;
+
+/** List the built-in device presets. */
+export function devices(): DeviceDescriptor[];
+
+/**
  * A browser instance. Created via {@link launch}.
  */
 export interface Browser {
   /** Create a new browser context (incognito session). */
-  newContext(): Promise<BrowserContext>;
+  newContext(options?: ContextOptions): Promise<BrowserContext>;
   /** Close the browser and all its contexts. */
   close(): Promise<void>;
 }

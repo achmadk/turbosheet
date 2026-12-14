@@ -148,7 +148,42 @@ function toEngineExpectation(native: NativeExpectation): EngineExpectation {
   return api as unknown as EngineExpectation;
 }
 
+/** A lazy fixture method returns a thenable; await it before choosing a half. */
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return (
+    (typeof value === "object" || typeof value === "function") &&
+    value !== null &&
+    typeof (value as { then?: unknown }).then === "function"
+  );
+}
+
+function toDeferredExpectation(pending: PromiseLike<unknown>, negate = false): EngineExpectation {
+  const api: Record<string, unknown> = {
+    get not() {
+      return toDeferredExpectation(pending, !negate);
+    },
+  };
+
+  for (const name of WEB_FIRST) {
+    api[name] = (...args: unknown[]) =>
+      Promise.resolve(pending).then((resolved) => {
+        const assertion = expect(resolved) as unknown as Record<string, NativeExpectation>;
+        const target = negate ? assertion.not : assertion;
+        const matcher = target[name];
+        if (typeof matcher !== "function") {
+          throw new Error(`the native engine does not implement ${name}`);
+        }
+        return matcher.apply(target, args);
+      });
+  }
+
+  return api as unknown as EngineExpectation;
+}
+
 export function expect(target: unknown): Expectation {
+  if (isThenable(target)) {
+    return toDeferredExpectation(target) as unknown as Expectation;
+  }
   if (isEngineLocator(target) || isEnginePage(target)) {
     return toEngineExpectation(loadEngineExpect()(target)) as Expectation;
   }

@@ -1,0 +1,57 @@
+name: Playwright parity
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "parity/**"
+      - "cli/**"
+      - "packages/test/**"
+      - "crates/turbosheet-napi/**"
+      - "Cargo.lock"
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    name: playwright-examples (chromium)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.28.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-12-06
+
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the native binding and the CLI
+        run: |
+          pnpm run build:js
+          pnpm run build
+          cargo build -p turbosheet-cli
+
+      - name: Comparator tests
+        run: node --test parity/compare.test.mjs
+
+      - name: Record parity evidence
+        run: node parity/record.mjs playwright-examples
+
+  nightly:
+    # Disabled until the astro and sveltekit slices exist (tasks 4.1-4.3).
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "nightly parity is not enabled yet"

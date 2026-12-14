@@ -69,6 +69,31 @@ describe("engine assertions", () => {
     vitestExpect(calls).toEqual(["toHaveText:Receipt", "not.toBeVisible"]);
   });
 
+  it("awaits a lazy page fixture before delegating", async () => {
+    const calls: string[] = [];
+    const make = {
+      toBeVisible: async () => {
+        calls.push("toBeVisible");
+      },
+      toHaveText: async (value: unknown) => {
+        calls.push(`toHaveText:${String(value)}`);
+      },
+      not: {
+        toBeVisible: async () => {
+          calls.push("not.toBeVisible");
+        },
+      },
+    };
+
+    setEngineExpect(() => make as never);
+
+    const locator = { selector: "#card", pageId: "p1" };
+    await expect(Promise.resolve(locator)).toHaveText("Receipt");
+    await expect(Promise.resolve(locator)).not.toBeVisible();
+
+    vitestExpect(calls).toEqual(["toHaveText:Receipt", "not.toBeVisible"]);
+  });
+
   it("treats an unknown object as a value", () => {
     const value = { selector: "#card" };
     expect(value).toEqual({ selector: "#card" });

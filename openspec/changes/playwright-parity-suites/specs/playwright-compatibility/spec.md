@@ -4,7 +4,7 @@
 
 ### Requirement: Pinned upstream suites run through one seam
 
-The parity harness SHALL run each selected Playwright suite from its pinned commit, with exactly one repository file changed to import TurboSheet's API, and SHALL fail when any test file differs from the pinned upstream version.
+The parity harness SHALL run each selected Playwright suite from its pinned commit, with exactly one repository file changed so the suite resolves TurboSheet's API instead of `@playwright/test`, and SHALL fail when any test file differs from the pinned upstream version.
 
 #### Scenario: A test file is edited during porting
 

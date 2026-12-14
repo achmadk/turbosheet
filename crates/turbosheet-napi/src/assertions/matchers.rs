@@ -245,7 +245,8 @@ impl JsExpect {
                         .map_err(|e| e.to_string())?;
                     let actual_text = actual_text.unwrap_or_default();
                     let matches = match &text {
-                        Either::A(s) => actual_text == *s,
+                        // Playwright ignores surrounding whitespace in toHaveText.
+                        Either::A(s) => actual_text.trim() == s.trim(),
                         Either::B(r) => {
                             if let Ok(re) = regex::Regex::new(&r.pattern) {
                                 re.is_match(&actual_text)
